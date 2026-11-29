@@ -1,0 +1,87 @@
+.sleep-total {
+  background:
+    radial-gradient(ellipse at top right, #6972a526, transparent 75%),
+    var(--panel);
+}
+.sleep-total > strong {
+  font-size: 35px;
+}
+.sleep-axis {
+  fill: var(--muted);
+  font-size: 10px;
+  stroke: none;
+}
+.sleep-timeline .chart-mark {
+  stroke: none;
+}
+.sleep-timeline .chart-mark:focus {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.sleep-breakdown {
+  padding: 0 18px 8px;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  margin-bottom: 22px;
+}
+.sleep-phase-row {
+  padding: 2px 0 17px;
+}
+.sleep-phase-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.sleep-phase-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.sleep-phase-name i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--phase-color);
+  flex: none;
+}
+.sleep-phase-row strong {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.sleep-phase-track {
+  height: 5px;
+  background: #302939;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 10px 0 5px;
+}
+.sleep-phase-track span {
+  height: 100%;
+  display: block;
+  background: var(--phase-color);
+  border-radius: 5px;
+}
+.sleep-phase-row > small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.sleep-metrics {
+  margin-bottom: 12px;
+}
+.watch-sleep-phase {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.watch-sleep-phase strong {
+  font-size: 14px;
+  margin: 0;
+}
+.watch-sleep-phase .sleep-phase-name {
+  font-size: 11px;
+}

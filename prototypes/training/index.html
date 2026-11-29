@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#12101b" />
+    <title>Ritmo · Prototipo de entrenamiento</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="daily.css" />
+    <link rel="stylesheet" href="sleep.css" />
+    <link rel="stylesheet" href="v3.css" />
+    <script src="demo_data.js" defer></script>
+    <script src="daily.js" defer></script>
+    <script src="sleep.js" defer></script>
+    <script src="menus.js" defer></script>
+    <script src="analytics.js" defer></script>
+    <script src="routine_editor.js" defer></script>
+    <script src="watch_views.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="workbench">
+      <header class="review-header">
+        <a class="brand" href="#" data-action="home"
+          ><span class="brand-mark" aria-hidden="true">r</span> ritmo<span
+            class="prototype-tag"
+            >PROTOTIPO / 03</span
+          ></a
+        >
+        <p>Probemos el flujo antes de implementarlo.</p>
+        <div class="review-actions">
+          <button
+            class="review-button"
+            data-action="connection"
+            id="connection-toggle"
+            aria-pressed="true"
+          >
+            Enlace de demo: conectado
+          </button>
+          <button class="review-button" data-action="reset">
+            Reiniciar demo
+          </button>
+        </div>
+      </header>
+      <main class="workspace">
+        <section class="phone-preview" aria-label="Prototipo del celular">
+          <div class="device-label">
+            <span>01 / CELULAR</span><span>Registro tranquilo, a tu ritmo</span>
+          </div>
+          <div class="phone-frame">
+            <div class="phone-screen" id="phone"></div>
+          </div>
+        </section>
+        <aside class="watch-preview" aria-label="Prototipo del reloj">
+          <div class="device-label">
+            <span>02 / WATCH</span
+            ><span>Lo necesario, al alcance del pulgar</span>
+          </div>
+          <div class="watch-hardware">
+            <div class="watch-strap top"></div>
+            <div class="watch-frame">
+              <div class="watch-screen" id="watch"></div>
+            </div>
+            <div class="watch-strap bottom"></div>
+          </div>
+          <section class="review-notes">
+            <p class="eyebrow">PARA PROBAR</p>
+            <h2>Una sesión.<br />Dos formas de llevarla.</h2>
+            <p>
+              Elige una rutina en cualquiera de los dos. Registra una serie,
+              cambia de ejercicio o pasa el control al otro dispositivo.
+            </p>
+            <div class="scenario-buttons">
+              <button data-action="scenario" data-scenario="home">
+                Cargar 6 semanas
+              </button>
+              <button data-action="nav" data-tab="stats">Ver gráficas</button>
+              <button data-action="scenario" data-scenario="active">
+                Ir a una serie
+              </button>
+              <button data-action="scenario" data-scenario="complete">
+                Ver 4/4 completas
+              </button>
+              <button data-action="scenario" data-scenario="run">
+                Probar carrera
+              </button>
+            </div>
+            <p class="demo-disclaimer">
+              Datos de ejemplo. El enlace y el cambio de dispositivo son
+              simulaciones de UX. No hay sensores, GPS, conexión al reloj ni
+              acceso a tus registros.
+            </p>
+          </section>
+        </aside>
+      </main>
+      <footer class="review-footer">
+        V3 · Inicio, rutinas, actividad, estadísticas y registros diarios. Todo
+        funciona localmente en este navegador.
+      </footer>
+    </div>
+    <dialog
+      id="editor"
+      class="editor-dialog"
+      aria-labelledby="editor-title"
+    ></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
