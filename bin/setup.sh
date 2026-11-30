@@ -2,10 +2,10 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 if [[ "${1:-}" == --help ]]; then
-  printf '%s\n' 'Uso: bin/setup.sh — descarga dependencias y genera el código Drift.'
+  printf '%s\n' 'Usage: bin/setup.sh — downloads dependencies and generates the Drift code.'
   exit 0
 fi
-[[ $# -eq 0 ]] || fitness_fail 'Uso: bin/setup.sh'
+[[ $# -eq 0 ]] || fitness_fail 'Usage: bin/setup.sh'
 fitness_flutter
 fitness_lock
 "$FITNESS_FLUTTER_BIN" pub get

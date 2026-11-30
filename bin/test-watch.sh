@@ -2,14 +2,14 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 if [[ "${1:-}" == --help ]]; then
-  printf '%s\n' 'Uso: bin/test-watch.sh ID_EMULADOR_WEAR' 'Comprueba Room y su migración. Prepara una rutina de ejemplo solo en un emulador Wear.'
+  printf '%s\n' 'Usage: bin/test-watch.sh WEAR_EMULATOR_ID' 'Checks Room and its migration. Seeds a sample routine only on a Wear emulator.'
   exit 0
 fi
-[[ $# -eq 1 && "$1" == emulator-* ]] || fitness_fail 'Indica un emulador Wear explícito; no se ejecuta contra dispositivos personales.'
+[[ $# -eq 1 && "$1" == emulator-* ]] || fitness_fail 'Specify an explicit Wear emulator; this never runs against personal devices.'
 fitness_sdk
 fitness_java
 fitness_device "$1"
-[[ "$("$FITNESS_ADB" -s "$FITNESS_DEVICE" shell getprop ro.build.characteristics)" == *watch* ]] || fitness_fail 'El dispositivo debe ser un emulador Wear OS.'
+[[ "$("$FITNESS_ADB" -s "$FITNESS_DEVICE" shell getprop ro.build.characteristics)" == *watch* ]] || fitness_fail 'The device must be a Wear OS emulator.'
 fitness_lock
 "$FITNESS_ROOT/android/gradlew" -p "$FITNESS_ROOT/android" :wear:assembleDebug :wear:assembleDebugAndroidTest
 "$FITNESS_ADB" -s "$FITNESS_DEVICE" install -r "$FITNESS_ROOT/build/wear/outputs/apk/debug/wear-debug.apk"

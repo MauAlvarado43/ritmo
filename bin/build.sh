@@ -3,11 +3,11 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 fitness_mode="${1:-release}"
 case "$fitness_mode" in
-  --help) printf '%s\n' 'Uso: bin/build.sh [release|debug]' 'release (predeterminado): APK ARM64 para el Galaxy S24 Ultra.' 'debug: APK universal para emulador/teléfono.' 'Salida: dist/ritmo-phone-<modo>.apk'; exit 0 ;;
+  --help) printf '%s\n' 'Usage: bin/build.sh [release|debug]' 'release (default): ARM64 APK for the Galaxy S24 Ultra.' 'debug: universal APK for emulator/phone.' 'Output: dist/ritmo-phone-<mode>.apk'; exit 0 ;;
   debug|release) ;;
-  *) fitness_fail 'Uso: bin/build.sh [release|debug]' ;;
+  *) fitness_fail 'Usage: bin/build.sh [release|debug]' ;;
 esac
-[[ $# -le 1 ]] || fitness_fail 'Uso: bin/build.sh [release|debug]'
+[[ $# -le 1 ]] || fitness_fail 'Usage: bin/build.sh [release|debug]'
 fitness_flutter
 fitness_lock
 if [[ "$fitness_mode" == debug ]]; then

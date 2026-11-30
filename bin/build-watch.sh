@@ -3,11 +3,11 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 fitness_mode="${1:-release}"
 case "$fitness_mode" in
-  --help) printf '%s\n' 'Uso: bin/build-watch.sh [release|debug]' 'release (predeterminado): APK companion del Galaxy Watch.' 'debug: APK para depurar el companion.' 'Salida: dist/ritmo-watch-<modo>.apk'; exit 0 ;;
+  --help) printf '%s\n' 'Usage: bin/build-watch.sh [release|debug]' 'release (default): Galaxy Watch companion APK.' 'debug: APK for debugging the companion.' 'Output: dist/ritmo-watch-<mode>.apk'; exit 0 ;;
   debug|release) ;;
-  *) fitness_fail 'Uso: bin/build-watch.sh [release|debug]' ;;
+  *) fitness_fail 'Usage: bin/build-watch.sh [release|debug]' ;;
 esac
-[[ $# -le 1 ]] || fitness_fail 'Uso: bin/build-watch.sh [release|debug]'
+[[ $# -le 1 ]] || fitness_fail 'Usage: bin/build-watch.sh [release|debug]'
 fitness_java
 fitness_lock
 cd -- "$FITNESS_ROOT/android"

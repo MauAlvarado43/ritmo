@@ -1,67 +1,67 @@
-# Rutinas y registro con pocos toques
+# Routines and low-tap logging
 
-Entrega Ritmo 0.8.2+12, SQLite 9. Teléfono como fuente principal, sin servidor.
+Ritmo 0.8.2+12 delivery, SQLite 9. Phone as the main source, no server.
 
 ## Entrenar
 
-Entrenar → Mis rutinas permite crear y editar un plan con varios ejercicios, cada uno con grupo muscular, series objetivo, repeticiones sugeridas y carga inicial en lb. Las filas mantienen sus UUID al editar y reordenar. Mantén pulsado el asa para arrastrar; tocarla permite subir o bajar. El orden se guarda en las posiciones SQLite, viaja al Watch y se copia a las sesiones nuevas. Los divisores separan cambios de grupo sin agrupar o mover los ejercicios automáticamente. «Nuevo entrenamiento» → «Usar una rutina» permite seleccionar uno de esos planes o crear uno desde el selector. Iniciarlo copia sus valores a una sesión independiente para la fecha seleccionada y arranca el cronómetro.
+Entrenar → Mis rutinas lets you create and edit a plan with several exercises, each with a muscle group, target sets, suggested reps and starting load in lb. Rows keep their UUIDs when edited and reordered. Long-press the handle to drag; tapping it lets you move up or down. The order is stored in SQLite positions, travels to the Watch and is copied into new sessions. Dividers mark group changes without grouping or moving exercises automatically. «Nuevo entrenamiento» → «Usar una rutina» lets you select one of those plans or create one from the picker. Starting it copies its values into an independent session for the selected date and starts the stopwatch.
 
-Repetir el inicio de la misma rutina y fecha reanuda su sesión activa sin duplicar ejercicios. Si hay otra sesión activa, se ofrece continuarla o cancelar. Solo una sesión sin series puede sustituirse por la rutina elegida, con confirmación explícita; el repositorio comprueba de nuevo esta condición dentro de la transacción. Una sesión vacía también muestra «Usar una rutina» en su detalle.
+Starting the same routine on the same date again resumes its active session without duplicating exercises. If another session is active, you are offered to continue it or cancel. Only a session without sets can be replaced by the chosen routine, with explicit confirmation; the repository checks this condition again inside the transaction. An empty session also shows «Usar una rutina» in its detail.
 
-La sesión ofrece un selector de ejercicios sin obligar a seguir el orden del plan. El registro rápido sugiere la última serie real del mismo ejercicio y grupo; si no existe, usa las repeticiones y carga de la rutina. Puedes guardar esos valores con un toque o corregirlos, contar reps con +/− o empezar el contador desde cero. Cambiar de ejercicio conserva los valores preparados en esa pantalla. Cada serie se persiste al confirmarla; los objetivos nunca cuentan como trabajo realizado. Las series guardadas permanecen corregibles en el registro inferior.
+The session offers an exercise picker without forcing the plan's order. Quick logging suggests the last real set of the same exercise and group; if there is none, it uses the routine's reps and load. You can save those values with one tap or correct them, count reps with +/− or start the counter from zero. Switching exercise keeps the values prepared on that screen. Each set is persisted when confirmed; targets never count as performed work. Saved sets remain correctable in the log below.
 
-Editar o borrar una rutina no modifica sesiones ya iniciadas ni su historial. La carga ajustada durante una sesión queda como última carga sugerida para la siguiente. Las preferencias aún no confirmadas del contador son borradores de UI; al reabrir se reconstruyen desde SQLite. El cronómetro y las series confirmadas sí sobreviven al cierre.
+Editing or deleting a routine doesn't modify already started sessions or their history. The load adjusted during a session becomes the suggested load for the next one. Unconfirmed counter preferences are UI drafts; on reopen they are rebuilt from SQLite. The stopwatch and confirmed sets do survive closing.
 
-## Comidas y agua
+## Meals and water
 
-Comidas separa Diario, Mis menús y Alimentos. El banco almacena nombre, porción (por ejemplo 100 g o una pieza), kcal y macros opcionales. Son valores indicados por el usuario, sin consultas a servicios externos. Se pueden editar, eliminar y usar directamente en una comida o para componer menús.
+Comidas separates Diario, Mis menús and Alimentos. The bank stores name, portion (for example 100 g or one piece), kcal and optional macros. These are user-provided values, with no queries to external services. They can be edited, deleted and used directly in a meal or to compose menus.
 
-Las porciones se ajustan en pasos de media porción. Se almacenan como enteros de milésimas; kcal y macros se escalan con redondeo determinista por alimento. Los macros desconocidos siguen desconocidos y los subtotales incompletos se indican como parciales. Un menú guarda copias de esos valores; usarlo crea una comida independiente. Editar/eliminar un alimento o menú no recalcula el pasado. También se puede guardar una comida como menú. Los menús anteriores sin desglose siguen funcionando con sus kcal manuales.
+Portions are adjusted in half-portion steps. They are stored as integer thousandths; kcal and macros are scaled with deterministic rounding per food. Unknown macros stay unknown, and incomplete subtotals are marked as partial. A menu stores copies of those values; using it creates an independent meal. Editing/deleting a food or menu doesn't recompute the past. A meal can also be saved as a menu. Older menus without a breakdown keep working with their manual kcal.
 
-Cada comida tiene fecha y hora local editable. Su hora es independiente de la creación del registro: corregirla conserva UUID y timestamp de creación. La migración no inventa horas para comidas antiguas. Las comidas planeadas no cuentan como consumo.
+Each meal has an editable local date and time. Its time is independent of record creation: correcting it keeps the UUID and creation timestamp. The migration doesn't invent times for old meals. Planned meals don't count as intake.
 
-Agua ofrece accesos de 250/500 ml, cantidad personalizada, fecha/hora editable, eliminación, total diario e historial con gráfica. Dos vasos iguales son dos registros distintos. Se encuentra en Comidas, con consulta adicional desde el calendario; no aparece en Salud ni en Inicio. No impone una meta de hidratación médica.
+Water offers 250/500 ml shortcuts, a custom amount, editable date/time, deletion, daily total and history with a chart. Two identical glasses are two separate records. It lives in Comidas, with an additional view from the calendar; it doesn't appear in Health or Inicio. It doesn't impose a medical hydration target.
 
-## Borrar registros de prueba
+## Deleting test records
 
-El detalle de entrenamiento ofrece una papelera para sesiones activas y finalizadas. Historial y Calendario permiten borrar una sesión o carrera individual. La pantalla Carrera permite eliminar un recorrido en curso, deteniendo primero el GPS y el cronómetro. Comidas, agua, medidas y sueño manual también confirman su eliminación; menús, alimentos y rutinas indican que borrar una plantilla conserva los registros ya creados.
+The workout detail offers a trash button for active and finished sessions. History and Calendar allow deleting an individual session or run. The Carrera screen allows deleting a run in progress, stopping GPS and the stopwatch first. Meals, water, measurements and manual sleep also confirm their deletion; menus, foods and routines indicate that deleting a template keeps the records already created.
 
-Las sesiones y carreras usan `deleted_at_ms` y operaciones idempotentes. Las sesiones de fuerza conservan su baja en el diario de operaciones con revisión e integridad. Las consultas de historial, calendario, progresión y últimos valores excluyen sesiones eliminadas; las carreras eliminadas tampoco suman km. Las ventanas de pulso se cierran y las lecturas de esas actividades se ocultan, incluidos paquetes recibidos después de la baja. Se conservan sus UUID para deduplicar esas transferencias. Borrar copias importadas se hace desde Samsung Health y no borra datos del origen.
+Sessions and runs use `deleted_at_ms` and idempotent operations. Strength sessions keep their deletion in the operation journal with revision and integrity. History, calendar, progression and last-value queries exclude deleted sessions; deleted runs don't add km either. Heart-rate windows are closed and readings from those activities are hidden, including packets received after the deletion. Their UUIDs are kept to deduplicate those transfers. Deleting imported copies is done from Samsung Health and doesn't delete data at the source.
 
-## Recordatorios
+## Reminders
 
-[Ajustes → Recordatorios](local-reminders.md) guarda horas y activación en SQLite. Comida, agua, entrenamiento y pesaje tienen un aviso diario independiente, desactivado inicialmente. Solo activar un recordatorio solicita permiso de notificaciones. «Probar aviso» envía uno local; tocarlo abre el apartado correspondiente y selecciona hoy.
+[Ajustes → Recordatorios](local-reminders.md) stores times and toggles in SQLite. Meals, water, training and weigh-in each have an independent daily reminder, initially disabled. Only enabling a reminder requests the notification permission. «Probar aviso» sends a local one; tapping it opens the corresponding section and selects today.
 
-## Sueño al abrir Ritmo
+## Sleep when opening Ritmo
 
-Con el permiso de Sueño ya concedido, abrir la app, volver al primer plano o entrar en Sueño comprueba novedades de los últimos 28 días en Health Connect. No abre un diálogo de permisos ni consulta otras categorías automáticamente. El botón de importación permite conceder permisos explícitamente o buscar fechas anteriores. Hay un reintento visible y una espera de 60 segundos entre comprobaciones automáticas; no se ejecuta un servicio de fondo.
+With the Sleep permission already granted, opening the app, returning to the foreground or entering Sueño checks Health Connect for new data from the last 28 days. It doesn't open a permission dialog or query other categories automatically. The import button allows granting permissions explicitly or looking up earlier dates. There's a visible retry and a 60-second wait between automatic checks; no background service runs.
 
-Se reutilizan el staging, validación, commit atómico y deduplicación del importador. Una lectura fallida conserva los datos anteriores y puede repetirse. Los registros manuales siguen separados. Es una importación de lo compartido por Samsung Health, no una medición de sueño por el teléfono ni una función de micrófono/cámara.
+The importer's staging, validation, atomic commit and deduplication are reused. A failed read keeps the previous data and can be retried. Manual entries stay separate. It is an import of what Samsung Health shares, not sleep measurement by the phone nor a microphone/camera feature.
 
-## Pulso durante actividad
+## Heart rate during activity
 
-Al poner Play en fuerza o carrera se abre un intervalo local de asociación y se recibe el pulso del Watch cada cinco segundos mientras vive la app. Pausar/finalizar cierra el intervalo. Los intervalos están en SQLite; una lectura recibida después de reconectar se asocia por su timestamp de medición, no por el de recepción. Si fuerza y carrera tienen cronómetros activos simultáneamente, la carrera tiene prioridad para el pulso: una muestra no se cuenta en ambas actividades. Ambos relojes de sistema deben mantener una hora coherente.
+Pressing Play on strength or running opens a local association interval and receives heart rate from the Watch every five seconds while the app is alive. Pausing/finishing closes the interval. Intervals are stored in SQLite; a reading received after reconnecting is associated by its measurement timestamp, not by its reception time. If strength and running have stopwatches running at the same time, running takes priority for heart rate: a sample is never counted in both activities. Both system clocks must keep a consistent time.
 
-En el Watch abre Ritmo y toca Entrenar o Correr para activar Health Services con permisos del sensor. El servicio de salud muestra una notificación. No inicia sensores desde un listener en segundo plano ni sustituye el ejercicio de otra app. **Al terminar, pulsa Terminar en el Watch**; cerrar el intervalo en el teléfono no termina ese servicio remoto. La pantalla de la sesión muestra lecturas recientes, media de las lecturas, máximo y gráfica. Una lectura de más de 15 segundos se presenta como histórica. Las simuladas se excluyen de media/máximo/gráfica. El pulso suelto se retiró de Salud.
+On the Watch, open Ritmo and tap Entrenar or Correr to activate Health Services with sensor permissions. The health service shows a notification. It doesn't start sensors from a background listener nor replace another app's exercise. **When done, press Terminar on the Watch**; closing the interval on the phone doesn't end that remote service. The session screen shows recent readings, the mean of the readings, maximum and chart. A reading older than 15 seconds is shown as historical. Simulated ones are excluded from mean/max/chart. Standalone heart rate was removed from Health.
 
-El proceso del teléfono solo recibe mientras está vivo; Room conserva las muestras para recuperar una desconexión o cierre. Al volver al primer plano se intenta una nueva recepción. Para una carrera recuperada en pausa se usa su último checkpoint como final del intervalo, evitando atribuirle el período perdido. No se ha probado el Watch 6 físico por indicación del usuario. [Instalación y contrato](watch-pulse.md).
+The phone process only receives while it is alive; Room keeps samples to recover from a disconnection or close. Returning to the foreground attempts a new reception. For a run recovered in a paused state, its last checkpoint is used as the end of the interval, avoiding attributing the lost period to it. The physical Watch 6 has not been tested, as the user requested. [Installation and contract](watch-pulse.md).
 
-## Esquema y migración
+## Schema and migration
 
-| Datos SQLite 7 | Uso |
+| SQLite 7 data | Use |
 | --- | --- |
-| `workout_routines`, `routine_exercises` | Plantillas con UUID, posiciones, grupos, objetivos y carga inicial |
-| `workout_sessions.routine_id`, nuevos campos de `session_exercises` | Snapshot de objetivos; referencia informativa a la rutina, sin borrado en cascada del historial |
-| `foods` | Banco local de valores por porción; macros en miligramos |
-| `components_json` en menús/comidas | Array versionado de snapshots de alimentos y cantidades enteras |
-| `meal_entries.minute_of_day` | Hora local 0–1439; nullable para datos anteriores sin hora conocida |
-| `water_entries` | UUID, fecha, hora, mililitros y creación |
-| `pulse_windows` | Intervalos exclusivos por sesión/carrera; fin nullable mientras está activo |
-| `run_sessions.deleted_at_ms` | Bajas idempotentes de carreras, excluidas de consultas y estadísticas |
-| `local_reminders` | Categoría estable, activación, minuto local 0–1439 y timestamp de actualización |
+| `workout_routines`, `routine_exercises` | Templates with UUIDs, positions, groups, targets and starting load |
+| `workout_sessions.routine_id`, new `session_exercises` fields | Snapshot of targets; informational reference to the routine, with no cascading deletion of history |
+| `foods` | Local bank of values per portion; macros in milligrams |
+| `components_json` in menus/meals | Versioned array of food snapshots and integer quantities |
+| `meal_entries.minute_of_day` | Local time 0–1439; nullable for older data without a known time |
+| `water_entries` | UUID, date, time, milliliters and creation |
+| `pulse_windows` | Exclusive intervals per session/run; nullable end while active |
+| `run_sessions.deleted_at_ms` | Idempotent run deletions, excluded from queries and statistics |
+| `local_reminders` | Stable category, toggle, local minute 0–1439 and update timestamp |
 
-Migraciones 1/2/3/4/5/6 → 7 transaccionales, sin borrar datos. Las fixtures SQLite 5 y 6 se capturaron antes de cambiar cada esquema. Se mantienen el diario de operaciones de fuerza y el contrato de muestras Watch v1; el snapshot de sesión añade objetivos opcionales. Data Layer transporta muestras/ACK, Room y SQLite son las bases persistentes.
+Migrations 1/2/3/4/5/6 → 7 are transactional and delete no data. The SQLite 5 and 6 fixtures were captured before each schema change. The strength operation journal and the Watch v1 sample contract are kept; the session snapshot adds optional targets. The Data Layer transports samples/ACKs; Room and SQLite are the persistent databases.
 
-Los formularios de registro usan `ui/form_page.dart`: pantalla amplia, cuerpo desplazable, márgenes de 24 px y acciones fijas por encima del teclado. El Scaffold ajusta una sola vez la altura disponible; las acciones forman parte de la misma columna que el contenido y no agregan de nuevo el espacio del teclado. Las confirmaciones breves conservan sus diálogos.
+Logging forms use `ui/form_page.dart`: full-height screen, scrollable body, 24 px margins and fixed actions above the keyboard. The Scaffold adjusts the available height only once; the actions are part of the same column as the content and don't add the keyboard space again. Short confirmations keep their dialogs.
 
-[Verificación](verification.md) · [Arquitectura](architecture.md) · [Organización](code-structure.md)
+[Verification](verification.md) · [Architecture](architecture.md) · [Code organization](code-structure.md)

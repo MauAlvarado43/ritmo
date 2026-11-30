@@ -1,11 +1,11 @@
-# Perfil, medidas, sueño y navegación
+# Profile, measurements, sleep and navigation
 
-La versión 0.8.0 organiza cuatro destinos: Inicio, Entrenar, Progreso y Tú. [Pantallas y flujos actuales](approved-interface.md).
+Version 0.8.0 organizes four destinations: Inicio, Entrenar, Progreso and Tú. [Current screens and flows](approved-interface.md).
 
-Tú guarda nombre, altura, objetivos, preferencias y versión nativa del APK. Peso y cintura se registran juntos en Medidas con fecha/hora. Los registros anteriores parciales se conservan y su hora desconocida queda nullable en SQLite 9. El peso importado conserva su origen.
+Tú stores name, height, goals, preferences and the APK's native version. Weight and waist are recorded together in Medidas with date/time. Previous partial entries are kept, and their unknown time stays nullable in SQLite 9. Imported weight keeps its origin.
 
-Inicio muestra el resumen del día; el histórico y calendario están en Progreso. Tocar actividad abre los entrenamientos/carreras de la fecha y su detalle. Alimentación incluye Comidas/Menús/Agua; agua no pertenece a Salud.
+Inicio shows the daily summary; history and calendar are in Progreso. Tapping activity opens the date's workouts/runs and their detail. Nutrition includes Comidas/Menús/Agua; water doesn't belong to Health.
 
-Sueño se importa al abrir/reanudar, solo si Health Connect ya está autorizado. Muestra intervalos/fases recibidos, REM/profundo/ligero/despierto, duración dormida, horas, despertares y porcentajes. Los intervalos solapados se unen, las fases se recortan a la sesión y los conflictos quedan desconocidos; las fases no disponibles no aparecen como cero. Los registros locales anteriores siguen disponibles para corregir/eliminar.
+Sleep is imported on open/resume, only if Health Connect is already authorized. It shows the received intervals/stages, REM/deep/light/awake, time asleep, hours, awakenings and percentages. Overlapping intervals are merged, stages are clipped to the session and conflicts stay unknown; unavailable stages are not shown as zero. Previous local entries remain available for correction/deletion.
 
-Los objetivos elegidos por el usuario no se convierten en recomendaciones médicas. El score de entrenamiento solo mide cumplimiento del plan registrado. [Persistencia y pruebas](verification.md).
+Goals chosen by the user are not turned into medical recommendations. The training score only measures completion of the recorded plan. [Persistence and tests](verification.md).

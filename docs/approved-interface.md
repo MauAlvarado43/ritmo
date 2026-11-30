@@ -1,46 +1,46 @@
-# Interfaz aprobada · Ritmo 0.8.2 / Watch 0.5.1
+# Approved interface · Ritmo 0.8.2 / Watch 0.5.1
 
-Implementación nativa del prototipo `prototypes/training/`, sobre Flutter/Drift y Compose/Room existentes. No incorpora servidores ni servicios externos.
+Native implementation of the `prototypes/training/` prototype, on top of the existing Flutter/Drift and Compose/Room code. It adds no servers or external services.
 
-## Teléfono
+## Phone
 
-- **Inicio:** fecha, tiempo de ejercicio/carrera y detalle de actividad al tocarlo; rendimiento, sueño, comida y agua. Medidas se acceden desde el resumen. No incluye el histórico/calendario.
-- **Entrenar:** tocar una tarjeta abre su detalle (ejercicios, series, repeticiones y cargas); solo play inicia la sesión. También permite crear un entrenamiento libre; rutinas editables y eliminables, ejercicios con series/repeticiones/carga inicial. El banco mantiene los últimos valores reales, sin convertir los objetivos en series hechas. En el editor se mantiene pulsado el asa para arrastrar; tocarla ofrece subir/bajar. Guardar conserva los UUID y los valores de cada ejercicio. Los separadores de grupo respetan el orden elegido, también si se alternan grupos.
-- **Sesión:** elegir cualquier ejercicio → confirmar repeticiones/carga → guardar → descanso sugerido → siguiente serie u otro ejercicio. Los completos quedan en un apartado inferior. Pausa y finalización son controles separados, con iconos y tonos ámbar/coral. Finalizar requiere confirmación y lleva a Inicio. Una sesión sin series permite cerrar sin guardar; la rutina se conserva. Las acciones secundarias dejan al menos 12 dp entre botones.
-- **Progreso:** gráficas por ejercicio, carrera, sueño, medidas, comida, agua y pulso; 7/30/90 días. Calendario separado y navegación de regreso conserva su fecha. Los días sin registro no se dibujan como observaciones.
-- **Tú:** perfil, altura, objetivos y ajustes/versión. El peso pertenece a medidas. Peso y cintura se guardan juntos, con fecha/hora; la migración conserva registros previos parciales y horas desconocidas.
-- **Comida:** pestañas Comidas/Menús/Agua. Crear/editar/eliminar menús, banco de alimentos, porciones y hora editable. Cada comida guarda una copia: cambiar el menú después no cambia su histórico. Los macros faltantes permanecen desconocidos.
+- **Inicio:** date, exercise/run time and activity detail when tapped; performance, sleep, meals and water. Measurements are reached from the summary. It does not include the history/calendar.
+- **Entrenar:** tapping a card opens its detail (exercises, sets, reps and loads); only play starts the session. It also allows creating a free workout; routines are editable and deletable, exercises have sets/reps/starting load. The bank keeps the latest real values, without turning targets into performed sets. In the editor, long-press the handle to drag; tapping it offers move up/down. Saving preserves each exercise's UUIDs and values. Group dividers follow the chosen order, even when groups alternate.
+- **Session:** choose any exercise → confirm reps/load → save → suggested rest → next set or another exercise. Completed ones move to a section at the bottom. Pause and finish are separate controls, with icons and amber/coral tones. Finishing requires confirmation and leads to Inicio. A session with no sets can be closed without saving; the routine is kept. Secondary actions leave at least 12 dp between buttons.
+- **Progreso:** charts for exercise, running, sleep, measurements, meals, water and heart rate; 7/30/90 days. Separate calendar, and navigating back keeps its date. Days without records are not drawn as observations.
+- **Tú:** profile, height, goals and settings/version. Weight belongs to measurements. Weight and waist are saved together, with date/time; the migration keeps previous partial records and unknown times.
+- **Comida:** Comidas/Menús/Agua tabs. Create/edit/delete menus, food bank, portions and editable time. Each meal stores a copy: changing the menu later doesn't change its history. Missing macros remain unknown.
 
-El score es el promedio del cumplimiento de las repeticiones previstas de cada rutina, limitado a sus series planificadas. Las extras no aumentan el score y las carreras aportan tiempo/distancia, sin objetivo obligatorio ni evaluación inventada.
+The score is the average completion of each routine's planned reps, capped at its planned sets. Extra sets don't increase the score, and runs contribute time/distance, with no mandatory target or invented evaluation.
 
-## Reloj
+## Watch
 
-Inicio con resumen y cinco acciones: Entrenar, Correr, Medidas, Comida y Agua. Rutinas/menús/alimentos se conservan offline. Peso y cintura se confirman juntos. Comidas y agua se guardan en Room antes del envío, con fecha/hora del reloj.
+Home with a summary and five actions: Entrenar, Correr, Medidas, Comida and Agua. Routines/menus/foods are kept offline. Weight and waist are confirmed together. Meals and water are stored in Room before sending, with the watch's date/time.
 
-La serie usa una pantalla circular: cronómetro/pulso, `1/4` junto al ejercicio, controles directos −/+ de **repeticiones**, carga en badges lb/kg y Guardar serie. Los signos tienen un contorno pequeño dentro de áreas táctiles de 48 dp. Pausar y Finalizar usan icono y texto, colores ámbar/coral y separación propia. Atrás del sistema vuelve al selector; no se superpone una flecha al cronómetro.
+The set uses a circular screen: stopwatch/heart rate, `1/4` next to the exercise, direct −/+ **reps** controls, load in lb/kg badges and Guardar serie. The signs have a small outline inside 48 dp touch areas. Pause and Finish use icon and text, amber/coral colors and their own spacing. System back returns to the picker; no arrow is overlaid on the stopwatch.
 
-En el selector solo se desplaza la lista: pausa y finalizar permanecen visibles. Los terminados se agrupan abajo. Tocar una rutina abre su detalle antes de iniciar. En pantallas pequeñas con texto ampliado, la pantalla de serie permite desplazarse y deja margen inferior para los controles.
+In the picker only the list scrolls: pause and finish stay visible. Completed exercises are grouped at the bottom. Tapping a routine opens its detail before starting. On small screens with enlarged text, the set screen scrolls and leaves bottom margin for the controls.
 
-Correr inicia el tiempo sin pedir objetivo. Consulta capacidades de Health Services; distancia acumulada y GPS son opcionales según soporte/permisos. No se calcula distancia por tiempo. Si no hay lectura compatible, se permite indicar distancia explícitamente. El pulso proviene del reloj; el teléfono no tiene un sensor de frecuencia cardíaca implementado. Una sesión del teléfono reflejada en Watch puede medir mientras su app está visible y ya tiene permisos; iniciar sensores en segundo plano no se promete.
+Running starts the timer without asking for a target. It queries Health Services capabilities; accumulated distance and GPS are optional depending on support/permissions. Distance is never computed from time. If there is no compatible reading, distance can be entered explicitly. Heart rate comes from the watch; the phone has no heart-rate sensor implemented. A phone session mirrored on the Watch can measure while its app is visible and already has permissions; starting sensors in the background is not promised.
 
-## Sueño y detalles
+## Sleep and details
 
-Se revisan novedades de sueño al abrir/reanudar Flutter si Health Connect ya está autorizado. No se simula detección de sueño ni se solicitan nuevos permisos automáticamente. Los intervalos se recortan a la sesión, se unen duplicados y se excluye el tiempo despierto del total dormido. Un conflicto de fases se marca como desconocido. La UI muestra fases, porcentaje, hora de inicio/fin y despertares; no presenta una fase ausente como cero.
+New sleep data is checked when Flutter opens/resumes if Health Connect is already authorized. Sleep detection is not simulated and new permissions are not requested automatically. Intervals are clipped to the session, duplicates are merged and awake time is excluded from total sleep. A stage conflict is marked as unknown. The UI shows stages, percentage, start/end time and awakenings; it never presents a missing stage as zero.
 
-El detalle de actividad muestra medias de muestras reales por minuto. Durante la elección de ejercicio se registran intervalos reales para poder filtrar su pulso. Las sesiones antiguas sin esos intervalos muestran solo la sesión completa. Las lecturas simuladas del emulador se excluyen.
+The activity detail shows per-minute averages of real samples. While choosing an exercise, real intervals are recorded so its heart rate can be filtered. Older sessions without those intervals show only the whole session. Simulated emulator readings are excluded.
 
-## Orden, grupos y formularios
+## Order, groups and forms
 
-El editor usa una sola lista desplazable para reordenar, con un asa por ejercicio y alternativas de subir/bajar. El detalle y el selector durante una sesión muestran el mismo orden; aparece un divisor al cambiar de grupo y no se aplica ordenación automática. Editar una plantilla no altera las sesiones anteriores.
+The editor uses a single scrollable list for reordering, with a handle per exercise and move up/down alternatives. The detail and the picker during a session show the same order; a divider appears when the group changes and no automatic sorting is applied. Editing a template doesn't alter previous sessions.
 
-Se incluyen Antebrazo, Lumbar, Trapecio, Cuádriceps, Isquiotibiales, Aductores, Abductores y Pantorrillas, conservando categorías previas como Espalda y Piernas. Las etiquetas viajan en el catálogo del Watch y no requieren cambiar Room.
+Antebrazo, Lumbar, Trapecio, Cuádriceps, Isquiotibiales, Aductores, Abductores and Pantorrillas are included (forearm, lower back, trapezius, quadriceps, hamstrings, adductors, abductors and calves), keeping previous categories such as Espalda and Piernas. The labels travel in the Watch catalog and don't require changing Room.
 
-Los formularios reservan margen dentro del área desplazable para sus etiquetas flotantes. El encabezado y las acciones quedan fuera del desplazamiento; el teclado sigue produciendo un único ajuste de altura.
+Forms reserve margin inside the scrollable area for their floating labels. The header and actions stay outside the scroll; the keyboard still produces a single height adjustment.
 
-## Persistencia y actualización
+## Persistence and upgrade
 
-SQLite 9 agrega `body_measurements.minute_of_day` nullable; migraciones 1–8 conservan los datos. Las fases de sueño ya viven en el payload Health Connect. Estado guiado, intervalos de elección y control usan `local_metadata`; las recepciones idempotentes usan `wear_receipts`. Room permanece en versión 2.
+SQLite 9 adds nullable `body_measurements.minute_of_day`; migrations 1–8 preserve data. Sleep stages already live in the Health Connect payload. Guided state, choice intervals and control use `local_metadata`; idempotent receipts use `wear_receipts`. Room stays at version 2.
 
-[Protocolo y recuperación](watch-training.md) · [Ejecutar en S24 Ultra](run-on-galaxy.md) · [Validación y límites](verification.md). Respaldo completo e integración AIContextExporter siguen en incrementos separados; esta entrega implementa el diseño revisado.
+[Protocol and recovery](watch-training.md) · [Run on the S24 Ultra](run-on-galaxy.md) · [Validation and limits](verification.md). Full backup and AIContextExporter integration remain in separate increments; this delivery implements the reviewed design.
 
-Capturas nativas: [Inicio del teléfono](previews/phone-home-native.png) · [Serie en Wear OS](previews/watch-guided-native.png) · [Selector en Wear OS](previews/watch-picker-native.png) · [Detalle de rutina](previews/phone-routine-native.png) · [Editor con orden](previews/routine-editor-native.png) · [Separadores de grupos](previews/routine-groups-native.png) · [Controles del teléfono](previews/phone-session-native.png). El reloj muestra una fixture aislada del emulador; su pulso se marca como simulado.
+Native screenshots: [Phone home](previews/phone-home-native.png) · [Set on Wear OS](previews/watch-guided-native.png) · [Picker on Wear OS](previews/watch-picker-native.png) · [Routine detail](previews/phone-routine-native.png) · [Editor with ordering](previews/routine-editor-native.png) · [Group dividers](previews/routine-groups-native.png) · [Phone controls](previews/phone-session-native.png). The watch shows an isolated emulator fixture; its heart rate is marked as simulated.

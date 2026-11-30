@@ -1,71 +1,73 @@
-# Prototipo V3 · Ritmo
+# V3 Prototype · Ritmo
 
-Prototipo interactivo de celular y Galaxy Watch para revisar el diseño antes de modificar Flutter y Compose. HTML/CSS/JavaScript local, sin dependencias para visualizarlo.
+Interactive phone and Galaxy Watch prototype for reviewing the design before changing Flutter and Compose. Local HTML/CSS/JavaScript, with no dependencies needed to view it.
 
 ```sh
 bin/prototype.sh
 ```
 
-Abre <http://127.0.0.1:4173/> y recarga si ya lo tenías abierto. Otro puerto: `bin/prototype.sh 4174`. `Ctrl+C` cierra la vista previa. También funciona abriendo `index.html` directamente.
+Open <http://127.0.0.1:4173/> and reload if you already had it open. Another port: `bin/prototype.sh 4174`. `Ctrl+C` closes the preview. Opening `index.html` directly also works.
 
-[Inicio y menú del reloj](previews/inicio-y-menu.png) · [Entrenamiento](previews/celular-y-watch.png) · [Estadísticas y detalle](previews/estadisticas.png) · [Fases del sueño](previews/sueno.png).
+[Watch home and menu](previews/home-and-menu.png) · [Training](previews/phone-and-watch.png) · [Statistics and detail](previews/statistics.png) · [Sleep stages](previews/sleep.png).
 
-## Para revisar
+The prototype's UI is in Spanish, like the app; button and screen names below are quoted as they appear.
 
-- **Cargar 6 semanas** carga ejemplos de entrenamientos, carreras, sueño, comidas, agua, peso/cintura y pulso. **Ver gráficas** abre Progreso. Los ejemplos son registros explícitos en el estado local del prototipo.
-- **Inicio** muestra el resumen diario. No contiene una lista de historial ni calendario. Toca el tiempo de actividad para abrir las actividades del día; toca una actividad para ver su detalle.
-- **Detalle de actividad** muestra tiempo, series/distancia, pulso medio/máximo, frecuencia media por minuto y desglose por ejercicio. El selector permite filtrar el pulso por ejercicio. Las actividades nuevas del prototipo no tienen sensor: no se rellenan con valores inventados.
-- **Progreso** tiene gráficas por tipo: ejercicio, carrera, sueño, medidas, comida, agua y pulso. Períodos de 7, 30 y 90 días. Toca los puntos para ver valores. Los días sin registros quedan vacíos.
-- **Calendario** está dentro de Progreso, en una pantalla propia. Puedes cambiar de mes, seleccionar un día y ver sus actividades y resumen. El mes y la fecha seleccionada permanecen consistentes. Volver desde el detalle conserva el calendario.
-- **Rutinas** permite crear/editar rutinas y ejercicios con series, repeticiones y carga inicial. Editar y eliminar están arriba a la derecha de cada tarjeta de la biblioteca. Eliminar pide confirmación y conserva los entrenamientos guardados y la sesión en curso. Puedes borrar todas y crear una nueva desde la pantalla vacía. Los badges son de una sola línea: series moradas, repeticiones verdes, lb cálidas y kg azules. La rutina se copia al iniciar una sesión; editarla conserva la sesión que ya empezaste.
-- **Comida y agua** tiene pestañas Comidas, Menús y Agua. En **Menús → Crear menú** defines nombre, ingredientes, kcal y macros por porción; cada menú tiene editar/eliminar. **Registrar este menú** abre una comida con esos valores y su fecha/hora. Editar o eliminar el menú no modifica comidas anteriores. También puedes registrar una comida personalizada directamente.
-- **Peso y cintura** son un único registro con ambos valores y fecha/hora. Están disponibles en teléfono y reloj. El perfil contiene nombre y altura; el IMC se calcula con el último pesaje registrado. No existe un peso editable separado en Perfil.
-- **Sueño** se presenta como importación automática al abrir o volver a la app. Muestra REM, profundo, ligero y despierto, con duraciones, porcentajes del registro y una línea de tiempo cuyos tramos se pueden consultar. Incluye inicio del sueño, último despertar, despertares intermedios y porcentaje de tiempo dormido. Progreso compara los tiempos por fase. En HTML se usa un origen local simulado, marcado como tal; no hay botón de registro manual. Los IDs son estables para evitar duplicados. Los intervalos solapados no se contabilizan dos veces.
-- **Correr** inicia el cronómetro directamente. No pide un objetivo de tiempo. La distancia se introduce manualmente en este prototipo. Al finalizar vuelve a Inicio.
+## What to review
 
-## Reloj
+- **Cargar 6 semanas** loads sample workouts, runs, sleep, meals, water, weight/waist and heart rate. **Ver gráficas** opens Progreso. The samples are explicit records in the prototype's local state.
+- **Inicio** shows the daily summary. It has no history list or calendar. Tap the activity time to open the day's activities; tap an activity to see its detail.
+- **Activity detail** shows time, sets/distance, mean/max heart rate, per-minute average rate and a per-exercise breakdown. The selector filters heart rate by exercise. New prototype activities have no sensor: they are not filled with invented values.
+- **Progreso** has charts by type: exercise, running, sleep, measurements, meals, water and heart rate. Periods of 7, 30 and 90 days. Tap the points to see values. Days without records stay empty.
+- **Calendario** is inside Progreso, on its own screen. You can change month, select a day and see its activities and summary. The month and the selected date stay consistent. Going back from the detail keeps the calendar.
+- **Rutinas** lets you create/edit routines and exercises with sets, reps and starting load. Edit and delete are at the top right of each library card. Deleting asks for confirmation and keeps saved workouts and the session in progress. You can delete all of them and create a new one from the empty screen. Badges are single-line: purple sets, green reps, warm lb and blue kg. The routine is copied when a session starts; editing it keeps the session you already started.
+- **Comida y agua** has Comidas, Menús and Agua tabs. In **Menús → Crear menú** you define name, ingredients, kcal and macros per portion; each menu has edit/delete. **Registrar este menú** opens a meal with those values and its date/time. Editing or deleting the menu doesn't modify earlier meals. You can also log a custom meal directly.
+- **Peso y cintura** is a single record with both values and date/time. Available on phone and watch. The profile holds name and height; BMI is computed from the latest recorded weigh-in. There is no separate editable weight in the profile.
+- **Sueño** is presented as an automatic import when opening or returning to the app. It shows REM, deep, light and awake, with durations, percentages of the record and a timeline whose segments can be inspected. It includes sleep start, final wake-up, intermediate awakenings and percentage of time asleep. Progreso compares times per stage. The HTML uses a simulated local source, marked as such; there's no manual logging button. IDs are stable to avoid duplicates. Overlapping intervals are not counted twice.
+- **Correr** starts the stopwatch directly. It doesn't ask for a time target. Distance is entered manually in this prototype. When finished it returns to Inicio.
 
-- Inicio tiene un resumen del día y accesos a Entrenar, Correr, Medidas, Comida y Agua. No muestra una lista de “Terminados hoy”. Desliza para acceder a todas las opciones.
-- La flecha vuelve a elegir ejercicio; desde el selector vuelve al menú. Es discreta, sin círculo de fondo, y conserva su área táctil. El cronómetro queda centrado; la serie actual (1/4, 2/4…) aparece junto al nombre del ejercicio. Pausa y Finalizar son botones anchos con texto, separados del timer.
-- Los controles tienen al menos 48 px lógicos de altura en este diseño. El marco se escala entero en una ventana estrecha; el layout no reduce los controles a iconos diminutos.
-- En una serie, las repeticiones tienen botones **− / repeticiones / +** directamente en la pantalla: cada toque cambia una repetición, sin abrir un editor. Confirma los valores sugeridos con Guardar. Los badges de carga permiten abrir el ajuste del peso. Los controles y las acciones de abajo caben en la pantalla redonda.
-- En el resumen del día, toca **Sueño → Ver fases** para consultar los tiempos de la noche en el reloj.
-- Ejercicios completos quedan en la sección plegada **Terminados**, debajo de los pendientes. Puedes volver a abrirlos o agregar una serie extra.
-- Medidas muestra peso y cintura juntos. Ajusta cada valor y pulsa **Guardar ambas**. Comida reutiliza los menús del teléfono y permite ajustar porciones; agua permite ajustar ml.
-- Finalizar guarda la actividad y devuelve ambos dispositivos a Inicio. La demo de enlace permite revisar el comportamiento desconectado y la recuperación de la vista del teléfono.
+## Watch
 
-## Cálculos y datos
+- Home has a daily summary and shortcuts to Entrenar, Correr, Medidas, Comida and Agua. It doesn't show a “Terminados hoy” list. Swipe to reach all the options.
+- The arrow goes back to choosing an exercise; from the picker it goes back to the menu. It's subtle, with no background circle, and keeps its touch area. The stopwatch stays centered; the current set (1/4, 2/4…) appears next to the exercise name. Pause and Finish are wide buttons with text, separated from the timer.
+- Controls are at least 48 logical px tall in this design. The frame scales as a whole in a narrow window; the layout doesn't shrink the controls to tiny icons.
+- In a set, reps have **− / reps / +** buttons directly on the screen: each tap changes one rep, without opening an editor. Confirm the suggested values with Guardar. The load badges open the weight adjustment. The controls and the bottom actions fit on the round screen.
+- In the daily summary, tap **Sueño → Ver fases** to see the night's times on the watch.
+- Completed exercises go into the collapsed **Terminados** section, below the pending ones. You can reopen them or add an extra set.
+- Medidas shows weight and waist together. Adjust each value and press **Guardar ambas**. Comida reuses the phone's menus and allows adjusting portions; water allows adjusting ml.
+- Finishing saves the activity and returns both devices to Inicio. The link demo lets you review the disconnected behavior and the recovery of the phone view.
 
-El score de rendimiento usa únicamente el cumplimiento de las rutinas: repeticiones hechas respecto a repeticiones previstas, limitado a las series planificadas. Las extras siguen en los registros. Las carreras aportan tiempo/distancia, sin objetivos implícitos ni score por duración.
+## Calculations and data
 
-Los gráficos de pulso usan medias de las muestras registradas por minuto. El filtro por ejercicio usa el ID de ejercicio de las muestras. El volumen de fuerza es carga en lb × repeticiones realizadas. Los menús y las comidas guardadas son entidades separadas; cada comida conserva una copia de sus valores.
+The performance score uses only routine completion: reps done relative to planned reps, capped at the planned sets. Extra sets stay in the records. Runs contribute time/distance, with no implicit targets or duration-based score.
 
-En sueño, el tiempo dormido suma ligero, profundo, REM y dormido sin fase; excluye los tramos despierto. Un registro sin fases conserva su duración, claramente identificada como solo horario. Los huecos o fases contradictorias quedan sin clasificar: no se inventan porcentajes ni despertares con información incompleta. Los registros que solo indican «dormido» tampoco se convierten en fases específicas. El modelo admite los tipos de [SleepSessionRecord de Health Connect](https://developer.android.com/reference/androidx/health/connect/client/records/SleepSessionRecord). Las fases de los ejemplos se crean únicamente en el origen simulado; los registros locales antiguos no se rellenan con fases ficticias.
+Heart-rate charts use per-minute averages of the recorded samples. The per-exercise filter uses the samples' exercise ID. Strength volume is load in lb × performed reps. Menus and saved meals are separate entities; each meal keeps a copy of its values.
 
-La clave de almacenamiento sigue siendo `ritmo-ui-prototype-v1` para conservar los datos de revisiones anteriores. Las mediciones antiguas parciales conservan su valor y su ID; el otro dato queda desconocido. El antiguo peso de perfil se conserva como sugerencia, sin inventar un pesaje fechado. Los registros nuevos de medidas requieren ambos valores.
+For sleep, time asleep adds up light, deep, REM and stageless sleep; it excludes awake segments. A record without stages keeps its duration, clearly identified as schedule-only. Gaps or contradictory stages stay unclassified: percentages and awakenings are never invented from incomplete information. Records that only say «dormido» (asleep) are not turned into specific stages either. The model supports the types of [Health Connect's SleepSessionRecord](https://developer.android.com/reference/androidx/health/connect/client/records/SleepSessionRecord). Sample stages are created only in the simulated source; old local records are not filled with fake stages.
 
-Los accesos de ejemplo y Reiniciar demo reemplazan exclusivamente el estado de este prototipo. No leen ni borran SQLite, respaldos ni datos de la app instalada.
+The storage key is still `ritmo-ui-prototype-v1` to keep data from previous reviews. Old partial measurements keep their value and ID; the other value stays unknown. The old profile weight is kept as a suggestion, without inventing a dated weigh-in. New measurement records require both values.
 
-## Archivos y validación
+The sample shortcuts and Reiniciar demo replace only this prototype's state. They don't read or delete SQLite, backups or the installed app's data.
 
-- `app.js`: navegación, sesión y persistencia del prototipo.
-- `routine_editor.js`: edición de rutinas y ejercicios.
-- `daily.js`: registros, formularios y resumen diario.
-- `sleep.js`, `sleep.css`: resumen determinista, fases, detalle y diseño del sueño.
-- `menus.js`: biblioteca y editor de menús.
-- `analytics.js`: gráficas, calendario y detalle de actividad.
-- `demo_data.js`: ejemplos de seis semanas e importación de sueño simulada.
-- `watch_views.js`: navegación y controles del reloj.
-- `styles.css`, `daily.css`, `v3.css`: diseño y adaptación.
+## Files and validation
 
-Verificado en Chromium: los flujos de menús, mediciones conjuntas, sueño automático sin duplicados, gráficas de todos los tipos, pulso por minuto/ejercicio, navegación del calendario y regreso desde actividades, preservación de registros de revisiones anteriores, borradores al volver a la app, carrera sin objetivo, controles grandes y desconexión simulada. La revisión posterior verifica repeticiones con un toque, edición de carga, pausa y guardado en el reloj; fases y duraciones del sueño; y eliminar/cancelar/eliminar todas las rutinas, recrear una y conservar sesión e historial. Layouts de 320, 360 y 412 px; sin errores de JavaScript.
+- `app.js`: prototype navigation, session and persistence.
+- `routine_editor.js`: routine and exercise editing.
+- `daily.js`: records, forms and daily summary.
+- `sleep.js`, `sleep.css`: deterministic summary, stages, detail and sleep design.
+- `menus.js`: menu library and editor.
+- `analytics.js`: charts, calendar and activity detail.
+- `demo_data.js`: six weeks of samples and simulated sleep import.
+- `watch_views.js`: watch navigation and controls.
+- `styles.css`, `daily.css`, `v3.css`: design and responsiveness.
 
-Las pruebas de los cálculos de sueño no requieren paquetes:
+Verified in Chromium: menu flows, combined measurements, automatic sleep without duplicates, charts of every type, heart rate per minute/exercise, calendar navigation and returning from activities, preservation of records from previous reviews, drafts when returning to the app, running without a target, large controls and simulated disconnection. The later review verifies one-tap reps, load editing, pause and saving on the watch; sleep stages and durations; and delete/cancel/delete-all routines, recreating one and keeping session and history. Layouts at 320, 360 and 412 px; no JavaScript errors.
+
+The sleep calculation tests need no packages:
 
 ```sh
 node --test prototypes/training/tests/sleep.test.cjs
 ```
 
-Cubren intervalos duplicados, fases contradictorias, datos parciales, registros antiguos, sueño sin fase, intervalos inválidos y sesiones separadas.
+They cover duplicate intervals, contradictory stages, partial data, old records, stageless sleep, invalid intervals and separate sessions.
 
-El enlace y el traspaso de control son simulaciones de diseño. No hay sensores, GPS, Health Connect real ni Data Layer en el HTML. Flutter y Kotlin permanecen sin cambios durante esta revisión; las pruebas físicas corresponden a la implementación Android posterior.
+The link and control handoff are design simulations. There are no sensors, GPS, real Health Connect or Data Layer in the HTML. Flutter and Kotlin remain unchanged during this review; the physical tests belong to the later Android implementation.

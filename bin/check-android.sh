@@ -2,10 +2,10 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 if [[ "${1:-}" == --help ]]; then
-  printf '%s\n' 'Uso: bin/check-android.sh — pruebas Kotlin de recordatorios y sesiones del reloj.'
+  printf '%s\n' 'Usage: bin/check-android.sh — Kotlin tests for reminders and watch sessions.'
   exit 0
 fi
-[[ $# -eq 0 ]] || fitness_fail 'Uso: bin/check-android.sh'
+[[ $# -eq 0 ]] || fitness_fail 'Usage: bin/check-android.sh'
 fitness_flutter
 fitness_sdk
 fitness_java

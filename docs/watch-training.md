@@ -1,30 +1,30 @@
-# Entrenamiento compartido · protocolo 2
+# Shared training · protocol 2
 
-El teléfono conserva el histórico canónico en SQLite 9. El reloj guarda rutinas, menús/alimentos, sesiones y registros diarios en Room 2, incluso sin teléfono. Data Layer transporta sobres y confirmaciones; no sustituye las bases de datos. [Interfaz aprobada](approved-interface.md).
+The phone keeps the canonical history in SQLite 9. The watch stores routines, menus/foods, sessions and daily records in Room 2, even without the phone. The Data Layer transports envelopes and confirmations; it doesn't replace the databases. [Approved interface](approved-interface.md).
 
-## Contratos
+## Contracts
 
-- `/fitness/v2/catalog`: JSON versión 2 de rutinas, últimos valores reales, menús/alimentos, resumen diario, sesión activa, bajas y solicitud de devolver control. SHA-256 de los bytes exactos; solo publica el teléfono. Las sesiones y comidas mantienen su copia aunque cambie una plantilla.
-- `/fitness/v2/session/<UUID>`: sesión acumulativa versión 2 (`workout`/`run`); origen, revisión creciente, UTC/offset, UUID estables para ejercicios/series, tramos del cronómetro, fase guiada e intervalos de elección de ejercicio. El escritor actual persiste antes de publicar.
-- El mismo transporte admite sobres versión 1 `daily` (comida/agua/peso+cintura con fecha/hora) y `control` (solicitud `take-watch` para una sesión existente). UUID estable, hash y payload inmutables; se reintentan hasta recibir confirmación.
-- `/fitness/v2/ack/<UUID>`: ID, revisión y hash exactos, después del commit SQLite. Room conserva registros tras el ACK y limpia los DataItems. Un reenvío no duplica ni resucita un registro eliminado.
+- `/fitness/v2/catalog`: version 2 JSON with routines, latest real values, menus/foods, daily summary, active session, deletions and the request to return control. SHA-256 of the exact bytes; only the phone publishes it. Sessions and meals keep their copy even if a template changes.
+- `/fitness/v2/session/<UUID>`: version 2 cumulative session (`workout`/`run`); origin, increasing revision, UTC/offset, stable UUIDs for exercises/sets, stopwatch segments, guided phase and exercise choice intervals. The current writer persists before publishing.
+- The same transport accepts version 1 `daily` envelopes (meal/water/weight+waist with date/time) and `control` envelopes (a `take-watch` request for an existing session). Stable UUID, immutable hash and payload; retried until confirmation is received.
+- `/fitness/v2/ack/<UUID>`: exact ID, revision and hash, after the SQLite commit. Room keeps records after the ACK and cleans up the DataItems. A resend never duplicates or resurrects a deleted record.
 
-## Un solo escritor y conflictos
+## Single writer and conflicts
 
-`owner`, `ownerGeneration` y `writerDeviceId` identifican al escritor. La sesión del otro dispositivo se muestra reflejada, con «Continuar aquí» o «Continuar desde el celular».
+`owner`, `ownerGeneration` and `writerDeviceId` identify the writer. The other device's session is shown mirrored, with «Continuar aquí» or «Continuar desde el celular».
 
-Para pasar al reloj, se guarda una solicitud en Room. El teléfono valida la generación, conserva el tiempo y las series en una transacción, aumenta la generación y publica la concesión. Solo entonces el reloj registra. Para volver al teléfono, este publica una solicitud; Watch cierra su tramo, aumenta la generación y guarda el snapshot cedido en Room. El teléfono exige su solicitud pendiente y la identidad del escritor, aplica el snapshot y confirma. Hasta que llegue la confirmación no se considera transferido. La carrera recibida en el teléfono requiere GPS autorizado; si falla el permiso, permanece en pausa.
+To hand off to the watch, a request is stored in Room. The phone validates the generation, keeps the time and sets in a transaction, increments the generation and publishes the grant. Only then does the watch record. To return to the phone, the phone publishes a request; the Watch closes its segment, increments the generation and stores the handed-off snapshot in Room. The phone requires its pending request and the writer identity, applies the snapshot and confirms. Until the confirmation arrives it is not considered transferred. A run received on the phone requires authorized GPS; if the permission fails, it stays paused.
 
-Las generaciones anteriores se ignoran sin sobrescribir; cambios de escritor/generación no autorizados y un hash distinto para la misma revisión se rechazan. Si existen sesiones activas distintas, se conserva el conflicto pendiente: finalizar la local permite aplicar la otra, o se puede descartar explícitamente. No se sustituye una sesión por otra silenciosamente. Los tombstones del teléfono se comunican al Watch y bloquean su resurrección.
+Previous generations are ignored without overwriting; unauthorized writer/generation changes and a different hash for the same revision are rejected. If different active sessions exist, the conflict is kept pending: finishing the local one allows applying the other, or it can be discarded explicitly. One session is never silently replaced by another. Phone tombstones are communicated to the Watch and prevent resurrection.
 
-## Recuperación y sensores
+## Recovery and sensors
 
-Cada cambio se confirma primero en Drift/Room. Los callbacks, WorkManager y la consulta periódica reenvían pendientes; la pantalla no exige un botón de sincronización. Con el proceso Flutter cerrado, Watch conserva la cola; el teléfono importa al abrir o mantener Ritmo activa. No se promete ejecución permanente de Flutter en segundo plano.
+Each change is committed first in Drift/Room. Callbacks, WorkManager and periodic polling resend pending items; the screen doesn't require a sync button. With the Flutter process closed, the Watch keeps the queue; the phone imports when Ritmo is opened or kept active. Permanent background execution of Flutter is not promised.
 
-El cronómetro conserva acumulado y comienzo del tramo activo, también tras cambiar de control. Pausa excluye ese tiempo. Correr no pide un objetivo; Health Services aporta distancia real acumulada si la capacidad existe, y usa GPS si está autorizado. Distancia manual es un override explícito. Pulso y sensores son opcionales: su fallo no bloquea series/tiempo, y los datos del emulador se etiquetan como simulados.
+The stopwatch keeps the accumulated time and the start of the active segment, including after a control change. Pause excludes that time. Running doesn't ask for a target; Health Services provides real accumulated distance if the capability exists, and uses GPS if authorized. Manual distance is an explicit override. Heart rate and sensors are optional: their failure never blocks sets/time, and emulator data is labeled as simulated.
 
-## Validación
+## Validation
 
-`bin/check.sh`: contratos, migraciones, datos y recorridos Flutter. `bin/check-android.sh`: Kotlin. `bin/test-watch.sh emulator-5556`: migración Room, reapertura/ACK y datos offline; solo admite emuladores Wear. La fixture desactiva el transporte de su emulador para no enviar datos de prueba.
+`bin/check.sh`: contracts, migrations, data and Flutter walkthroughs. `bin/check-android.sh`: Kotlin. `bin/test-watch.sh emulator-5556`: Room migration, reopen/ACK and offline data; only accepts Wear emulators. The fixture disables its emulator's transport so no test data is sent.
 
-[Resultados](verification.md) · [Instalación](watch-pulse.md). Referencias de las APIs: [Data Items](https://developer.android.com/training/wearables/data/data-items), [eventos Data Layer](https://developer.android.com/training/wearables/data/events), [Health Services](https://developer.android.com/health-and-fitness/health-services/active-data).
+[Results](verification.md) · [Installation](watch-pulse.md). API references: [Data Items](https://developer.android.com/training/wearables/data/data-items), [Data Layer events](https://developer.android.com/training/wearables/data/events), [Health Services](https://developer.android.com/health-and-fitness/health-services/active-data).

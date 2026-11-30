@@ -2,7 +2,7 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 if [[ "${1:-}" == --help ]]; then
-  printf '%s\n' 'Uso: bin/run.sh [ID_DISPOSITIVO] [opciones de flutter run]' 'Sin ID, selecciona el único dispositivo Android conectado.'
+  printf '%s\n' 'Usage: bin/run.sh [DEVICE_ID] [flutter run options]' 'Without an ID, selects the only connected Android device.'
   exit 0
 fi
 fitness_flutter

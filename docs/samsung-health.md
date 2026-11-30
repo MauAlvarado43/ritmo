@@ -1,59 +1,59 @@
-# Importar histórico de Samsung Health
+# Import Samsung Health history
 
-Ritmo incluye **Salud → Samsung Health** y el acceso desde Progreso. La importación por período es de lectura desde Health Connect: fechas, categorías, permisos del sistema y copia en SQLite privado del teléfono. No usa un backend, una cuenta de Ritmo ni una API cloud; no escribe ni elimina registros de Samsung Health/Health Connect.
+Ritmo includes **Salud → Samsung Health** and access from Progreso. Import by period is read-only from Health Connect: dates, categories, system permissions and a copy in the phone's private SQLite. It uses no backend, Ritmo account or cloud API; it doesn't write or delete Samsung Health/Health Connect records.
 
-## Preparar el S24 Ultra
+## Prepare the S24 Ultra
 
-1. Actualiza Samsung Health y Health Connect cuando haya actualizaciones disponibles. En Android 14 o posterior, Health Connect forma parte del sistema.
-2. Abre Samsung Health → Ajustes → Health Connect. Permite a **Samsung Health escribir** las categorías que quieras compartir. Dar a Ritmo permiso de lectura no activa la escritura de Samsung.
-3. Abre Samsung Health y sincroniza el Watch con el teléfono. Ritmo consulta Health Connect desde el teléfono.
-4. Instala el APK actualizado sin desinstalar:
+1. Update Samsung Health and Health Connect when updates are available. On Android 14 or later, Health Connect is part of the system.
+2. Open Samsung Health → Settings → Health Connect. Allow **Samsung Health to write** the categories you want to share. Granting Ritmo read permission doesn't enable Samsung's writing.
+3. Open Samsung Health and sync the Watch with the phone. Ritmo queries Health Connect from the phone.
+4. Install the updated APK without uninstalling:
 
 ```sh
 bin/build.sh
-adb -s <ID_TELEFONO> install -r dist/ritmo-phone-release.apk
+adb -s <PHONE_ID> install -r dist/ritmo-phone-release.apk
 ```
 
-5. En Ritmo abre Salud → Samsung Health. Elige 30/90/365 días o un intervalo personalizado y categorías. Toca **Autorizar e importar** y concede los permisos elegidos en Android. Desde Sueño también puedes abrir la importación con esa categoría preseleccionada.
-6. Para fechas antiguas, activa **Solicitar acceso a datos antiguos**. Solo se solicita el permiso histórico si está disponible y el intervalo lo necesita. Si lo deniegas, se importará lo que Health Connect permita y se mostrará la limitación.
-7. Mantén Ritmo en primer plano hasta terminar. **Importar / actualizar** incorpora registros nuevos o corregidos sin duplicarlos. Las categorías denegadas se omiten y se identifican en el resultado.
+5. In Ritmo open Salud → Samsung Health. Choose 30/90/365 days or a custom range, and categories. Tap **Autorizar e importar** and grant the chosen permissions in Android. From Sueño you can also open the import with that category preselected.
+6. For older dates, enable **Solicitar acceso a datos antiguos**. The history permission is only requested if it is available and the range needs it. If you deny it, whatever Health Connect allows is imported and the limitation is shown.
+7. Keep Ritmo in the foreground until it finishes. **Importar / actualizar** adds new or corrected records without duplicating them. Denied categories are skipped and identified in the result.
 
-## Qué se puede traer
+## What can be imported
 
-| Categoría | Copia y presentación |
+| Category | Copy and presentation |
 | --- | --- |
-| Pasos | Agregado diario calculado por Health Connect, filtrado a Samsung Health; gráfica por día |
-| Distancia | Agregado diario de distancia compartida, calculado por Health Connect; gráfica en km |
-| Sesiones | Tipo, título/notas, intervalo y segmentos/repeticiones cuando la fuente los comparte; historial con duración |
-| Peso | Mediciones en gramos; gráfica en kg usando la última medición de cada día |
-| Pulso | Muestras con timestamp/bpm; promedio por fecha de medición y detalle por registro |
-| Sueño | Intervalo, título/notas y etapas disponibles; gráfica de duración de sesiones, que puede incluir tiempo despierto |
-| Alimentación | Nombre, kcal y macros presentes; valores ausentes se conservan como desconocidos |
+| Steps | Daily aggregate computed by Health Connect, filtered to Samsung Health; chart per day |
+| Distance | Daily aggregate of shared distance, computed by Health Connect; chart in km |
+| Sessions | Type, title/notes, interval and segments/repetitions when the source shares them; history with duration |
+| Weight | Measurements in grams; chart in kg using each day's last measurement |
+| Heart rate | Samples with timestamp/bpm; average per measurement date and per-record detail |
+| Sleep | Interval, title/notes and available stages; chart of session duration, which may include awake time |
+| Nutrition | Name, kcal and present macros; missing values are kept as unknown |
 
-La disponibilidad depende de Samsung Health y de lo que haya escrito en Health Connect. Ritmo no inventa series, cargas, alimentos ni muestras. Las importaciones conservan origen **Samsung Health**; no se suman automáticamente a registros de fuerza, comidas o carreras manuales de Ritmo, evitando contar dos veces una actividad registrada en ambas apps. La lista muestra hasta 100 registros recientes; las gráficas usan todos los importados del período.
+Availability depends on Samsung Health and on what it has written to Health Connect. Ritmo doesn't invent sets, loads, foods or samples. Imports keep the **Samsung Health** origin; they are not automatically added to Ritmo's manual strength, meal or running records, avoiding double-counting an activity recorded in both apps. The list shows up to 100 recent records; charts use all imported records for the period.
 
-## Límites del histórico antiguo
+## Limits of older history
 
-El permiso histórico permite acceder a datos antiguos **ya almacenados en Health Connect**. Sin él, la lectura se limita a los 30 días anteriores a la primera autorización y a los datos posteriores. Ritmo comprueba disponibilidad; no asume que el permiso exista en todos los Android.
+The history permission gives access to older data **already stored in Health Connect**. Without it, reads are limited to the 30 days before the first authorization and to later data. Ritmo checks availability; it doesn't assume the permission exists on every Android version.
 
-Samsung documenta la transferencia de datos nuevos o actualizados al conectar ambas aplicaciones. Esto no garantiza que todo el histórico que ves en Samsung haya sido transferido. Comprueba sus entradas/origen en Health Connect → Datos y acceso. Ampliar las fechas en Ritmo no recupera registros ausentes allí.
+Samsung documents transferring new or updated data when both apps are connected. That doesn't guarantee that all the history you see in Samsung has been transferred. Check its entries/origin in Health Connect → Data and access. Widening the dates in Ritmo doesn't recover records missing there.
 
-Para datos anteriores ausentes, Samsung ofrece **Samsung Health → Ajustes → Descargar datos personales**. Es una posible segunda vía. Este incremento **no incluye un parser de esa exportación**: habrá que revisar un archivo real para identificar versiones, columnas, fechas, unidades y archivos asociados antes de implementar una importación fiable. Ritmo no solicita tu contraseña Samsung.
+For missing older data, Samsung offers **Samsung Health → Settings → Download personal data**. It's a possible second route. This increment **doesn't include a parser for that export**: a real file has to be reviewed to identify versions, columns, dates, units and associated files before implementing a reliable import. Ritmo doesn't ask for your Samsung password.
 
-## Integridad y recuperación
+## Integrity and recovery
 
-SQLite 4 incorporó `health_records`, `health_heart_samples`, `health_import_jobs` y `health_import_staging`. SQLite 5 conserva esas tablas y añade perfil, medidas y sueño manual; las migraciones desde versiones 1/2/3/4 no borran datos.
+SQLite 4 added `health_records`, `health_heart_samples`, `health_import_jobs` and `health_import_staging`. SQLite 5 keeps those tables and adds profile, measurements and manual sleep; migrations from versions 1/2/3/4 don't delete data.
 
-Contrato Android versionado: categoría, origen, ID externo, timestamps UTC, offset disponible, fecha de modificación y datos presentes. UUID v5 derivado de origen/categoría/ID externo y restricción UNIQUE de esa combinación. Si la fuente no aporta offset, se conserva como desconocido en el contenido original y se usa el huso del teléfono al importar para presentarlo; cambiar después el huso del teléfono no crea una revisión ficticia ni un conflicto. Pasos/distancia agregados usan identidad estable por categoría/fecha; son agregados de la API.
+Versioned Android contract: category, origin, external ID, UTC timestamps, available offset, modification date and present data. UUID v5 derived from origin/category/external ID, and a UNIQUE constraint on that combination. If the source doesn't provide an offset, it is kept as unknown in the original content and the phone's time zone at import time is used to display it; later changing the phone's time zone doesn't create a fake revision or a conflict. Aggregated steps/distance use a stable identity per category/date; they are API aggregates.
 
-Las páginas se validan y se guardan en staging. Solo tras terminar todas las categorías autorizadas y verificar otra vez los permisos se publican en una transacción. Igual ID/contenido es un reintento inocuo; una versión más reciente actualiza el registro y reemplaza sus muestras hijas. Versiones atrasadas se ignoran. Igual revisión con contenido diferente produce conflicto y rollback. Un fallo o cierre conserva la copia anterior; la siguiente importación reinicia desde la primera página sin duplicados y sin reutilizar tokens potencialmente vencidos.
+Pages are validated and stored in staging. Only after all authorized categories finish and permissions are checked again are they published in a transaction. Same ID/content is a harmless retry; a newer version updates the record and replaces its child samples. Outdated versions are ignored. Same revision with different content produces a conflict and rollback. A failure or close keeps the previous copy; the next import restarts from the first page without duplicates and without reusing potentially expired tokens.
 
-Es una **copia importada**, no un espejo bidireccional: las bajas posteriores de Samsung no eliminan automáticamente copias locales. Un resultado vacío no se interpreta como eliminación. **Borrar copias importadas** elimina este módulo tras confirmarlo; no borra registros manuales ni el origen. Revocar permisos tampoco elimina copias guardadas. No se solicita lectura en segundo plano. Sueño comprueba novedades de los últimos 28 días al abrir/reanudar Ritmo en primer plano, únicamente con permisos ya concedidos y sin pedir nuevos. [Flujo actual](routines-and-daily-records.md).
+It is an **imported copy**, not a two-way mirror: later deletions in Samsung don't automatically delete local copies. An empty result is not interpreted as a deletion. **Borrar copias importadas** deletes this module's data after confirmation; it doesn't delete manual records or the source. Revoking permissions doesn't delete stored copies either. Background reads are not requested. Sleep checks for new data from the last 28 days when Ritmo opens/resumes in the foreground, only with permissions already granted and without requesting new ones. [Current flow](routines-and-daily-records.md).
 
-## Verificación
+## Verification
 
-Tests SQLite: migración 3 → 4, conservación, staging, interrupciones, páginas repetidas, integridad/origen, actualizaciones/conflictos, permisos parciales, unidades y fechas de muestras. UI: entrada desde Progreso, importación, gráfica de peso y repetición sin duplicados. El alcance del histórico real Samsung requiere comprobarse en el S24 Ultra; esa prueba todavía no está realizada.
+SQLite tests: 3 → 4 migration, preservation, staging, interruptions, repeated pages, integrity/origin, updates/conflicts, partial permissions, units and sample dates. UI: entry from Progreso, import, weight chart and repetition without duplicates. The reach of real Samsung history needs to be checked on the S24 Ultra; that test has not been done yet.
 
-Referencias oficiales: [Samsung/Health Connect](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect), [lectura histórica](https://developer.android.com/health-and-fitness/health-connect/read-data), [agregación](https://developer.android.com/health-and-fitness/health-connect/aggregate-data), [SDK](https://developer.android.com/jetpack/androidx/releases/health-connect) y [descarga de datos personales de Samsung](https://www.samsung.com/us/support/answer/ANS10001379/).
+Official references: [Samsung/Health Connect](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect), [historical reads](https://developer.android.com/health-and-fitness/health-connect/read-data), [aggregation](https://developer.android.com/health-and-fitness/health-connect/aggregate-data), [SDK](https://developer.android.com/jetpack/androidx/releases/health-connect) and [Samsung personal data download](https://www.samsung.com/us/support/answer/ANS10001379/).
 
-SQLite 7 conserva el histórico importado. La comprobación automática de Sueño reutiliza el importador y sus reglas de deduplicación; no mezcla ni borra registros manuales.
+SQLite 7 keeps the imported history. The automatic Sleep check reuses the importer and its deduplication rules; it doesn't merge or delete manual records.

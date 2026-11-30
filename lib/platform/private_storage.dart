@@ -12,7 +12,7 @@ Future<Directory> getPrivateDatabaseDirectory() async {
     'getNoBackupDirectory',
   );
   if (path == null || path.isEmpty) {
-    throw StateError('Android no devolvió una ubicación privada para SQLite.');
+    throw StateError('Android returned no private location for SQLite.');
   }
   return Directory(path);
 }

@@ -1,44 +1,44 @@
-# Verificación · 14 de octubre de 2026
+# Verification · October 14, 2026
 
-Entrega: **Ritmo 0.8.2+12**, SQLite **9**, Watch **0.5.1 (7)**, Room **2**. [Interfaz implementada](approved-interface.md) · [Contratos](watch-training.md).
+Delivery: **Ritmo 0.8.2+12**, SQLite **9**, Watch **0.5.1 (7)**, Room **2**. [Implemented interface](approved-interface.md) · [Contracts](watch-training.md).
 
-| Comprobación | Resultado |
+| Check | Result |
 | --- | --- |
-| Flutter | Formato, análisis sin incidencias y **101 pruebas** de persistencia, cálculos, contratos y UI |
-| Kotlin | **14 pruebas**: 6 de horarios y 8 de transiciones/unidades/cronómetro/control |
-| Android teléfono | **15 recorridos**: perfil/medidas/sueño, rutinas/menús/agua, reapertura SQLite, finalización a Inicio, carrera manual, Health Connect, borrados, cinco formularios con teclado real, detalle/play con cierre vacío, arrastre y subida/bajada de ejercicios, guardado del orden y alta de antebrazo |
-| Android Wear | **4 pruebas Room**: migración 1 → 2, reapertura/ACK exacto, catálogo/diarios offline, distancia con cambio de escritor y reinicio del episodio; métricas antiguas no se suman otra vez |
-| Sesión guiada | Elección libre, defaults reales, guardar una sola vez, descanso, terminados, series extra y finalización |
-| Control | UUID/series/distancia preservados; generación única, rechazos y snapshots antiguos sin sobrescribir |
-| Recuperación | Desconexión y ACK interrumpido; confirmación después del commit y reintento automático |
-| Sueño | Fases reales, recorte/unión de intervalos, despertares, huecos y conflictos; tiempo despierto excluido del total dormido |
-| Migraciones | Fixtures SQLite 1/3/4/5/6/7/8 → 9 conservan datos; horas anteriores desconocidas siguen null |
-| UI | Pantalla Flutter de 320 × 640 con texto al 200%; formularios con teclado Android; Wear circular de 454 × 454 (227 y 216 dp): controles de serie separados; acciones fijas mientras se desplaza el selector; texto ampliado con desplazamiento |
-| APK | Ambos release en dist/, mismo application ID y clave local de desarrollo; firmas y copia exacta verificadas |
+| Flutter | Formatting, analysis with no issues and **101 tests** for persistence, calculations, contracts and UI |
+| Kotlin | **14 tests**: 6 for schedules and 8 for transitions/units/stopwatch/control |
+| Android phone | **15 walkthroughs**: profile/measurements/sleep, routines/menus/water, SQLite reopen, finishing to Inicio, manual run, Health Connect, deletions, five forms with the real keyboard, detail/play with empty close, dragging and moving exercises up/down, saving the order and adding forearm |
+| Android Wear | **4 Room tests**: 1 → 2 migration, reopen/exact ACK, offline catalog/journals, distance across a writer change and episode restart; old metrics are not added again |
+| Guided session | Free choice, real defaults, saving only once, rest, completed exercises, extra sets and finishing |
+| Control | UUIDs/sets/distance preserved; single generation, rejections and old snapshots never overwrite |
+| Recovery | Disconnection and interrupted ACK; confirmation after commit and automatic retry |
+| Sleep | Real stages, clipping/merging of intervals, awakenings, gaps and conflicts; awake time excluded from total sleep |
+| Migrations | SQLite fixtures 1/3/4/5/6/7/8 → 9 preserve data; previously unknown times stay null |
+| UI | 320 × 640 Flutter screen with 200% text; forms with the Android keyboard; 454 × 454 circular Wear (227 and 216 dp): separate set controls; fixed actions while the picker scrolls; enlarged text with scrolling |
+| APK | Both releases in dist/, same application ID and local development key; signatures and exact copy verified |
 
-Las pruebas Android del teléfono usan bases temporales y sustituyen el transporte y el planificador de avisos. El fixture del emulador Wear desactiva su transporte para evitar enviar ejemplos a un dispositivo personal. La app normal del emulador del teléfono se reinstaló con `install -r`, conservando su base privada; no se dejaron los APK de integración como entrada principal.
+The phone's Android tests use temporary databases and substitute the transport and the reminder scheduler. The Wear emulator fixture disables its transport to avoid sending samples to a personal device. The normal app on the phone emulator was reinstalled with `install -r`, keeping its private database; the integration APKs were not left as the main entry point.
 
-Los cinco formularios se comprobaron con el IME real abierto. Las pruebas esperan geometría estable antes de tocar acciones y distinguen el cuerpo de las tarjetas de sus botones de inicio.
+The five forms were checked with the real IME open. The tests wait for a stable geometry before tapping actions and distinguish card bodies from their start buttons.
 
-## Límites de esta validación
+## Limits of this validation
 
-Esta corrección parte de las capturas y comentarios del usuario en sus dispositivos. El agente validó los nuevos APK en emuladores; queda confirmar su comodidad en el S24 Ultra/Watch 6 físicos y verificar enlace real, capacidades/permisos de Health Services, GPS, precisión de sensores e importación Samsung real. Los emuladores no estaban emparejados: las pruebas de sincronización validan transacciones/protocolo y transportes sustituidos, sin afirmar una conexión física extremo a extremo. Las muestras de pulso del emulador están marcadas como simuladas y se excluyen de estadísticas.
+This fix is based on the user's screenshots and comments from their devices. The agent validated the new APKs on emulators; their comfort on the physical S24 Ultra/Watch 6 still needs confirming, along with the real link, Health Services capabilities/permissions, GPS, sensor accuracy and a real Samsung import. The emulators were not paired: the sync tests validate transactions/protocol and substituted transports, without claiming an end-to-end physical connection. Emulator heart-rate samples are marked as simulated and excluded from statistics.
 
-La importación canónica del Watch ocurre mientras Flutter está abierta; Room conserva los pendientes cuando el teléfono no está cerca o su proceso está cerrado. El cambio de control requiere confirmación y no promete transferirse sin conexión. Respaldo completo y AIContextExporter siguen en incrementos separados.
+Canonical Watch import happens while Flutter is open; Room keeps pending items when the phone isn't nearby or its process is closed. Control handoff requires confirmation and doesn't promise to transfer without a connection. Full backup and AIContextExporter remain in separate increments.
 
-## Corrección de controles y navegación
+## Controls and navigation fix
 
-Tocar rutina abre detalle sin crear sesión; play inicia. Se verificó edición reactiva, defaults, separación de controles y cancelación/confirmación al cerrar sin series. Una prueba de sueño dependía de la hora actual y buscaba el despertar en «hoy» después de medianoche: ahora selecciona el día real del intervalo de prueba.
+Tapping a routine opens its detail without creating a session; play starts it. Reactive editing, defaults, control separation and cancel/confirm when closing without sets were verified. A sleep test depended on the current time and looked for the awakening on «today» after midnight: it now selects the real day of the test interval.
 
-En el emulador Wear se recorrió por UI: elegir ejercicio, +/− en un toque, guardar, pausa/reanudación, finalizar, consultar rutina sin arrancarla e iniciar explícitamente, cerrar vacía. Se revisaron capturas del área circular y sus controles inferiores. El selector mantiene pausa/finalizar fuera de la lista desplazable. No cambió SQLite 9 ni Room 2.
+On the Wear emulator, the UI walkthrough covered: choosing an exercise, one-tap +/−, saving, pause/resume, finishing, viewing a routine without starting it and starting explicitly, closing empty. Screenshots of the circular area and its bottom controls were reviewed. The picker keeps pause/finish outside the scrollable list. SQLite 9 and Room 2 did not change.
 
-## Edición de rutinas y grupos
+## Routine editing and groups
 
-Las pruebas de SQLite verifican que reordenar mantiene UUID, series, repeticiones y carga tras cerrar/reabrir la base. El catálogo Wear y las sesiones nuevas respetan las posiciones; la sesión previa mantiene su copia. Se comprueban Antebrazo y siete grupos adicionales, sin renombrar los existentes.
+SQLite tests verify that reordering keeps UUIDs, sets, reps and load after closing/reopening the database. The Wear catalog and new sessions follow the positions; the previous session keeps its copy. Antebrazo and seven additional groups are checked, without renaming existing ones.
 
-La UI se prueba con arrastre real, el menú de subir/bajar, grupos alternados y un campo poblado bajo el encabezado. Las capturas nuevas usan una plantilla sintética en la app normal del emulador. Su eliminación quedó pendiente al desconectarse el emulador después de la captura; no se usaron dispositivos personales. El editor tiene un solo scroll y margen interior para la etiqueta flotante. El selector al entrenar conserva el orden de la plantilla; los divisores no reagrupan ejercicios.
+The UI is tested with real dragging, the move up/down menu, alternating groups and a populated field under the header. The new screenshots use a synthetic template in the emulator's normal app. Its removal was left pending when the emulator disconnected after the capture; no personal devices were used. The editor has a single scroll and inner margin for the floating label. The picker during training keeps the template's order; dividers don't regroup exercises.
 
-## Artefactos release
+## Release artifacts
 
 - phone: `dist/ritmo-phone-release.apk`, 24,819,254 bytes, SHA-256 `8fe2bfb3d697b70e1369ccd205819d2e68f5cfa68d7f1ea6e9efebf79b812161`.
 - watch: `dist/ritmo-watch-release.apk`, 24,537,028 bytes, SHA-256 `091351261d851218ca0bd31f87d319f4774a8fc05927002e52b3ebb83fe2813a`.

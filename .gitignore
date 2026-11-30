@@ -49,13 +49,13 @@ app.*.map.json
 .widget_preview/
 .local/
 
-# Core dumps de procesos que crashean
+# Core dumps from crashed processes
 core
 core.[0-9]*
 
-# Binarios compilados fuera de /dist
+# Compiled binaries outside /dist
 *.apk
 *.aab
 
-# Configuración local de agentes/herramientas
+# Local agent/tool configuration
 .claude/settings.local.json

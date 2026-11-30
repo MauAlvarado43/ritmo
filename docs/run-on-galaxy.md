@@ -1,81 +1,81 @@
-# Ejecutar en Galaxy S24 Ultra
+# Run on the Galaxy S24 Ultra
 
-Los [scripts de `bin/`](../bin/README.md) ofrecen atajos para preparar, compilar, probar y ejecutar. Puedes usar `bin/run.sh <ID_DEL_TELEFONO>` con el S24 Ultra o crear un emulador Android mediante `bin/emulator-setup.sh` y `bin/emulator.sh`.
+The [`bin/` scripts](../bin/README.md) provide shortcuts to set up, build, test and run. You can use `bin/run.sh <PHONE_ID>` with the S24 Ultra, or create an Android emulator with `bin/emulator-setup.sh` and `bin/emulator.sh`.
 
-## Herramientas
+## Tools
 
-Proyecto creado y verificado con Flutter **3.47.5**, Dart **3.13.4**, JDK **17**, Android SDK plataforma **36**, Build Tools **36.0.0** y NDK **28.2.13676358**. Usar el `pubspec.lock` incluido para reproducir las dependencias. Android mínimo API 28; la app funciona con la versión Android compatible instalada en el S24 Ultra.
+Project created and verified with Flutter **3.47.5**, Dart **3.13.4**, JDK **17**, Android SDK platform **36**, Build Tools **36.0.0** and NDK **28.2.13676358**. Use the committed `pubspec.lock` to reproduce dependencies. Minimum Android API 28; the app works with the compatible Android version installed on the S24 Ultra.
 
-En esta máquina Flutter está en `/opt/flutter` y el SDK en `/home/mau/Android/Sdk`. Para usar los comandos de la documentación en zsh:
+On this machine Flutter is at `/opt/flutter` and the SDK at `/home/mau/Android/Sdk`. To use the commands in this documentation from zsh:
 
 ```sh
 export PATH="/opt/flutter/bin:/home/mau/Android/Sdk/platform-tools:$PATH"
 flutter doctor -v
 ```
 
-En otra máquina instala Flutter y Android SDK, configura JDK 17 y acepta las licencias SDK correspondientes si `flutter doctor` lo pide. `android/local.properties` es local, no debe compartirse. Si falta un componente, instalarlo desde Android Studio/SDK Manager. Descarga de dependencias y herramientas durante compilación requiere conexión; registrar entrenamientos en el APK no la requiere.
+On another machine, install Flutter and the Android SDK, configure JDK 17 and accept the corresponding SDK licenses if `flutter doctor` asks. `android/local.properties` is local and must not be shared. If a component is missing, install it from Android Studio/SDK Manager. Downloading dependencies and tools during the build requires a connection; logging workouts in the APK does not.
 
-## Conectar
+## Connect
 
-1. En el S24 Ultra abre Ajustes → Acerca del teléfono → Información de software. Pulsa «Número de compilación» siete veces y habilita las opciones de desarrollador.
-2. Activa «Depuración USB» en Opciones de desarrollador, conecta por USB y acepta la clave de depuración de esta computadora.
-3. Comprueba la conexión; si figura `unauthorized`, autoriza desde el teléfono. Usa el ID real mostrado, no el nombre del modelo.
+1. On the S24 Ultra open Settings → About phone → Software information. Tap «Build number» seven times and enable developer options.
+2. Enable «USB debugging» in Developer options, connect over USB and accept this computer's debugging key.
+3. Check the connection; if it shows `unauthorized`, authorize it from the phone. Use the real ID shown, not the model name.
 
 ```sh
 adb devices -l
 flutter devices
 ```
 
-## Ejecutar desde código
+## Run from source
 
-Desde la raíz del proyecto:
+From the project root:
 
 ```sh
 flutter pub get
 dart run build_runner build
 flutter analyze
 flutter test
-flutter run -d <ID_DEL_TELEFONO>
+flutter run -d <PHONE_ID>
 ```
 
-No hace falta regenerar Drift si no se cambia el esquema: `app_database.g.dart` está incluido. El modo debug tiene el permiso de Internet que Flutter usa para depuración; la aplicación no implementa peticiones de red.
+There's no need to regenerate Drift unless the schema changes: `app_database.g.dart` is committed. Debug mode has the Internet permission Flutter uses for debugging; the app makes no network requests.
 
-## Instalar APK personal
+## Install the personal APK
 
-Compilación local release optimizada para el procesador ARM64 del teléfono:
+Local release build optimized for the phone's ARM64 processor:
 
 ```sh
 bin/build.sh
-adb -s <ID_DEL_TELEFONO> install -r dist/ritmo-phone-release.apk
+adb -s <PHONE_ID> install -r dist/ritmo-phone-release.apk
 ```
 
-APK universal de depuración, cuando necesites debug:
+Universal debug APK, when you need debug:
 
 ```sh
 bin/build.sh debug
-adb -s <ID_DEL_TELEFONO> install -r dist/ritmo-phone-debug.apk
+adb -s <PHONE_ID> install -r dist/ritmo-phone-debug.apk
 ```
 
-Application ID: `dev.localfirst.fitness_local_first`. La plantilla firma también la compilación release con la clave de desarrollo local; es adecuada para esta entrega personal, no para publicar en Play Store. Mantén la misma clave para actualizar con `install -r` conservando SQLite. Una firma distinta produce error de instalación: no desinstales para corregirlo si necesitas conservar datos. El manifest release no pide acceso a Internet. SQLite se guarda en `noBackupFilesDir` mediante un canal Kotlin y las reglas Android excluyen backup/transferencia automática.
+Application ID: `dev.localfirst.fitness_local_first`. The template also signs the release build with the local development key; that's fine for this personal delivery, not for publishing on the Play Store. Keep the same key to update with `install -r` while preserving SQLite. A different signature causes an install error: don't uninstall to fix it if you need to keep data. The release manifest doesn't request Internet access. SQLite is stored in `noBackupFilesDir` through a Kotlin channel, and the Android rules exclude automatic backup/transfer.
 
-## Recorrido de aceptación en el teléfono
+## Acceptance walkthrough on the phone
 
-1. Abre Inicio → Entrenar → Ver biblioteca. Crea una rutina Torso con Press y Remo; indica grupos, series, repeticiones y peso en lb. Edita un ejercicio y confirma que su equivalencia kg es inline. Mantén pulsado su asa para cambiar el orden, o tócala y elige Subir/Bajar. Guarda y vuelve a abrir: orden, cargas, series y repeticiones deben conservarse. Verifica los separadores y el grupo Antebrazo.
-2. Toca la tarjeta para consultar el detalle sin empezar. Usa el botón de play para entrenar con la rutina. Elige Remo antes que Press. Ajusta lo necesario y guarda una serie; vuelve al selector cuando quieras. Los objetivos no aparecen como realizados. Los ejercicios completos se agrupan abajo.
-3. Pausa/reanuda, cierra/reabre y comprueba que la sesión persiste. Finaliza mediante el botón coral y confirma: vuelve a Inicio. Si no registraste series, ofrece cerrar sin guardar y conserva la rutina. Toca tiempo de actividad para ver el detalle y pulso real disponible.
-4. En Progreso consulta gráficas por tipo y Calendario. En Inicio → Comida usa Comidas/Menús/Agua; crea un alimento y un menú, reutilízalo y cambia la hora de una comida. Editar un menú no altera lo registrado antes.
-5. Registra Peso y cintura con fecha y hora. El perfil solo conserva altura/objetivos. Autoriza Sueño en Health Connect y abre/reanuda para importar novedades; consulta REM/profundo/ligero/despierto cuando la fuente los comparta.
-6. Abre ambas apps vinculadas, recibe la rutina en Watch y registra offline. Al reconectar se importa automáticamente. Prueba transferir una sesión usando el botón de continuar en el otro dispositivo; espera la confirmación. Eliminar registros pide confirmación y no elimina sus plantillas.
+1. Open Inicio → Entrenar → Ver biblioteca. Create a Torso routine with Press and Remo; set groups, sets, reps and weight in lb. Edit an exercise and confirm its kg equivalent is shown inline. Long-press its handle to change the order, or tap it and choose Subir/Bajar. Save and reopen: order, loads, sets and reps must be preserved. Check the dividers and the Antebrazo group.
+2. Tap the card to see the detail without starting. Use the play button to train with the routine. Choose Remo before Press. Adjust as needed and save a set; go back to the picker whenever you want. Targets don't appear as performed. Completed exercises are grouped at the bottom.
+3. Pause/resume, close/reopen and check that the session persists. Finish with the coral button and confirm: it returns to Inicio. If you recorded no sets, it offers to close without saving and keeps the routine. Tap activity time to see the detail and available real heart rate.
+4. In Progreso, check the charts by type and Calendario. In Inicio → Comida use Comidas/Menús/Agua; create a food and a menu, reuse it and change a meal's time. Editing a menu doesn't alter what was recorded before.
+5. Record weight and waist with date and time. The profile only keeps height/goals. Authorize Sleep in Health Connect and open/resume to import new data; check REM/deep/light/awake when the source shares them.
+6. Open both paired apps, receive the routine on the Watch and log offline. On reconnect it is imported automatically. Try handing off a session using the continue button on the other device; wait for the confirmation. Deleting records asks for confirmation and doesn't delete their templates.
 
 
-## Prueba de integración Android
+## Android integration test
 
 ```sh
-flutter test integration_test/workout_flow_test.dart -d <ID_DEL_TELEFONO> --no-uninstall
+flutter test integration_test/workout_flow_test.dart -d <PHONE_ID> --no-uninstall
 ```
 
-Usa un archivo SQLite temporal separado; no sobrescribe `fitness.sqlite`. Recorre la UI, cierra/reabre la conexión y reconstruye los providers para reanudar y finalizar. Esto comprueba persistencia real en Android; la detención por el sistema y el reinicio físico se comprueban con el recorrido manual. No requiere Health Connect, permisos de sensores ni reloj.
+It uses a separate temporary SQLite file; it doesn't overwrite `fitness.sqlite`. It walks the UI, closes/reopens the connection and rebuilds the providers to resume and finish. This verifies real persistence on Android; being killed by the system and a physical reboot are checked with the manual walkthrough. It doesn't require Health Connect, sensor permissions or a watch.
 
-## Diseño actual
+## Current design
 
-[Interfaz aprobada e implementación](approved-interface.md) · [Contratos offline](watch-training.md) · [Resultados de pruebas](verification.md).
+[Approved interface and implementation](approved-interface.md) · [Offline contracts](watch-training.md) · [Test results](verification.md).

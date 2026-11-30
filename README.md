@@ -1,35 +1,37 @@
 # Ritmo · Fitness Local-First
 
-App personal para Galaxy S24 Ultra, con companion de entrenamiento para Galaxy Watch 6. Flutter, Riverpod, GoRouter, Drift/SQLite y puente Kotlin; Wear OS con Compose, Room y Health Services. Sin backend, cuenta, telemetría ni API comercial de IA.
+Personal app for the Galaxy S24 Ultra, with a training companion for the Galaxy Watch 6. Flutter, Riverpod, GoRouter, Drift/SQLite and a Kotlin bridge; Wear OS with Compose, Room and Health Services. No backend, account, telemetry or commercial AI API.
 
-## Lo que puedes registrar
+The app's UI is in Spanish; screen and button names below are quoted as they appear in the app.
 
-- **Rutinas:** planes reutilizables con varios grupos, ejercicios, series/repeticiones previstas y carga inicial en lb. Toca la tarjeta para ver el detalle y play para empezar. Reordena con el asa o subiendo/bajando; se conservan los UUID y los valores. Los divisores respetan ese orden, incluso al alternar grupos. Elige cualquier ejercicio y confirma sus series desde un contador con cargas sugeridas. Los objetivos no inflan el historial.
-- **Por día:** sesiones con enfoque y ejercicios agrupados por músculo; historial y calendario con fechas anteriores.
-- **Varios grupos por sesión:** selecciona Pecho + Espalda + Hombros, u otra combinación, y agrega ejercicios desde cada grupo. Las series se cuentan por el grupo de cada ejercicio.
-- **Perfil y ajustes:** nombre, objetivo, altura y metas opcionales de sesiones semanales, kcal y sueño. Enfoque sugerido y período inicial de gráficas guardados en SQLite.
-- **Peso y cintura:** registros por fecha, edición, historial y gráficas; kg y cm. El peso importado de Samsung conserva su origen.
-- **Sueño:** importación automática al abrir/reanudar, con permisos ya concedidos. Línea temporal y tiempos REM, profundo, ligero y despierto, horas de sueño, despertares y evolución. Las fases ausentes se indican como no disponibles; los registros locales anteriores siguen editables.
-- **Fuerza:** repeticiones realizadas y carga en **lb**, último valor real como sugerencia, catálogo de tus ejercicios y corrección de series. Los registros previos en kg se conservan y muestran convertidos.
-- **Tiempo:** cronómetro de sesión con play/pausa y persistencia. Descartar una sesión accidental libera el registro activo sin borrar su diario local.
-- **Carrera:** registro manual de tiempo/distancia o play/pausa con GPS del teléfono, notificación de grabación, checkpoints y recuperación en pausa tras muerte del proceso. Distancia GPS aproximada; sin mapas cloud.
-- **Comidas:** nombre, alimentos/porciones, tipo y kcal por fecha; menús reutilizables/editables. Las comidas planeadas se distinguen de las consumidas y no inflan el total.
-- **Progreso:** gráficas interactivas de series, km y kcal por día, carga máxima por ejercicio, series por grupo muscular y promedio diario del pulso registrado; períodos de 7/30/90 días. Datos ausentes de alimentación no se toman como consumo cero y pulso simulado se excluye de las estadísticas.
-- **Agua:** vasos rápidos de 250/500 ml, cantidad y hora editables, registro por fecha, historial y gráfica.
-- **Recordatorios:** Ajustes → Recordatorios; avisos diarios locales para comida, agua, entrenamiento y pesaje, cada uno con hora y activación independientes. Incluye un aviso de prueba; tocar la notificación abre el registro de hoy.
-- **Eliminar registros:** papeleras con confirmación en el detalle de entrenamiento, historial, calendario y registros manuales. Eliminar una sesión o carrera actualiza las estadísticas y conserva las plantillas reutilizables.
-- **Alimentos y menús:** banco local de porciones, kcal y macros opcionales; menús reutilizables que copian sus valores a cada comida. Hora de comida editable y snapshots que conservan el pasado.
-- **Reloj sin teléfono en el gimnasio:** rutinas guardadas en Room, cronómetro de entrenamiento/carrera, series reales con defaults y ACK automático.
-- **IMC y unidades:** relación calculada con peso fechado y altura del perfil; cargas en lb con equivalencia en kg.
-- **Pulso durante actividad:** APK Wear OS mide mediante Health Services y guarda en Room; teléfono recibe muestras por Data Layer con UUID, integridad, deduplicación y ACK después del commit. Cada sesión/carrera conserva sus intervalos de medición, gráfica y media/máximo de lecturas reales. La sesión del reloj inicia y detiene el sensor con permisos y capacidades disponibles.
+## What you can log
 
-- **Samsung Health:** importación por período/categorías mediante Health Connect, con permiso histórico opcional. Pasos, distancia, sesiones, peso, pulso, sueño y alimentación compartidos se conservan con su origen y tienen sus propias gráficas/historial. [Configuración y límites](docs/samsung-health.md).
+- **Routines:** reusable plans with several groups, exercises, planned sets/reps and starting load in lb. Tap the card to see the detail and play to start. Reorder with the handle or by moving up/down; UUIDs and values are preserved. Dividers follow that order, even when groups alternate. Pick any exercise and confirm its sets from a counter with suggested loads. Targets never inflate the history.
+- **Per day:** sessions with a focus and exercises grouped by muscle; history and calendar with past dates.
+- **Several groups per session:** select Chest + Back + Shoulders, or any other combination, and add exercises from each group. Sets are counted under each exercise's group.
+- **Profile and settings:** name, goal, height and optional targets for weekly sessions, kcal and sleep. Suggested focus and default chart period are stored in SQLite.
+- **Weight and waist:** dated entries, editing, history and charts; kg and cm. Weight imported from Samsung keeps its origin.
+- **Sleep:** automatic import on open/resume, with permissions already granted. Timeline and REM, deep, light and awake times, hours slept, awakenings and trends. Missing stages are shown as unavailable; older local entries remain editable.
+- **Strength:** performed reps and load in **lb**, last real value as a suggestion, a catalog of your exercises and set correction. Older kg entries are kept and shown converted.
+- **Time:** session stopwatch with play/pause and persistence. Discarding an accidental session releases the active record without deleting its local journal.
+- **Running:** manual time/distance entry or play/pause with phone GPS, a recording notification, checkpoints and paused recovery after process death. GPS distance is approximate; no cloud maps.
+- **Meals:** name, foods/portions, type and kcal per date; reusable/editable menus. Planned meals are distinguished from eaten ones and don't inflate the total.
+- **Progress:** interactive charts of sets, km and kcal per day, max load per exercise, sets per muscle group and daily average of recorded heart rate; 7/30/90-day periods. Missing nutrition data is not treated as zero intake, and simulated heart rate is excluded from statistics.
+- **Water:** quick 250/500 ml glasses, editable amount and time, per-date entries, history and chart.
+- **Reminders:** Ajustes → Recordatorios; local daily notifications for meals, water, training and weigh-ins, each with its own time and toggle. Includes a test notification; tapping the notification opens today's log.
+- **Deleting records:** trash buttons with confirmation in the workout detail, history, calendar and manual entries. Deleting a session or run updates statistics and keeps reusable templates.
+- **Foods and menus:** local bank of portions, kcal and optional macros; reusable menus that copy their values into each meal. Editable meal time and snapshots that preserve the past.
+- **Watch without the phone at the gym:** routines stored in Room, workout/run stopwatch, real sets with defaults and automatic ACK.
+- **BMI and units:** computed from dated weight and profile height; loads in lb with their kg equivalent.
+- **Heart rate during activity:** the Wear OS APK measures through Health Services and stores in Room; the phone receives samples over the Data Layer with UUIDs, integrity checks, deduplication and an ACK after commit. Each session/run keeps its measurement intervals, chart and mean/max of real readings. The watch session starts and stops the sensor according to available permissions and capabilities.
 
-Identidad visual propia: tema oscuro morado, lavanda/rosa e icono vectorial «Ritmo». Cuatro destinos: Inicio (resumen), Entrenar (rutinas/carrera), Progreso (gráficas/calendario) y Tú (perfil/ajustes). El entrenamiento separa elección, serie y descanso, mueve los ejercicios completos abajo y vuelve a Inicio al terminar. No se precargan datos ficticios. [Diseño aprobado e implementación](docs/approved-interface.md).
+- **Samsung Health:** import by period/categories through Health Connect, with optional history permission. Shared steps, distance, sessions, weight, heart rate, sleep and nutrition keep their origin and have their own charts/history. [Setup and limits](docs/samsung-health.md).
 
-## Preparar, ejecutar y compilar
+Own visual identity: dark purple theme, lavender/pink and a vector «Ritmo» icon. Four destinations: Inicio (summary), Entrenar (routines/running), Progreso (charts/calendar) and Tú (profile/settings). Training separates choosing, the set and rest, moves completed exercises to the bottom and returns to Inicio when finished. No fake data is preloaded. [Approved design and implementation](docs/approved-interface.md).
 
-Los [scripts de bin/](bin/README.md) encuentran las herramientas y serializan comandos Flutter para evitar conflictos en archivos Android generados:
+## Setup, run and build
+
+The [bin/ scripts](bin/README.md) locate the tools and serialize Flutter commands to avoid conflicts in generated Android files:
 
 ```sh
 bin/setup.sh
@@ -38,7 +40,7 @@ bin/emulator.sh
 bin/run.sh emulator-5554
 ```
 
-La primera vez que falte el dispositivo virtual usa `bin/emulator-setup.sh`. Para el teléfono usa el ID de `adb devices -l`.
+The first time, if the virtual device is missing, use `bin/emulator-setup.sh`. For the phone, use the ID from `adb devices -l`.
 
 ```sh
 bin/build.sh
@@ -46,47 +48,47 @@ bin/build-watch.sh
 bin/integration-test.sh emulator-5554
 ```
 
-Los builds usan **release por defecto**. APK teléfono: `dist/ritmo-phone-release.apk`. APK reloj: `dist/ritmo-watch-release.apk`. Ambos usan la clave local de desarrollo: adecuados para esta entrega personal; conserva la clave para actualizar sin desinstalar. Para depurar, indica `debug` al script correspondiente. [Instalar en S24 Ultra](docs/run-on-galaxy.md) · [Instalar/medir en Watch 6](docs/watch-pulse.md).
+Builds are **release by default**. Phone APK: `dist/ritmo-phone-release.apk`. Watch APK: `dist/ritmo-watch-release.apk`. Both use the local development key: suitable for this personal delivery; keep the key so you can update without uninstalling. To debug, pass `debug` to the corresponding script. [Install on the S24 Ultra](docs/run-on-galaxy.md) · [Install/measure on the Watch 6](docs/watch-pulse.md).
 
-`pubspec.lock`, código generado Drift y esquema Room se incluyen. SQLite 9 usa almacenamiento privado no incluido en backups automáticos Android. No desinstalar/borrar datos: exportación/restauración todavía pertenece a un incremento posterior.
+`pubspec.lock`, Drift generated code and the Room schema are committed. SQLite 9 uses private storage excluded from automatic Android backups. Do not uninstall/clear data: export/restore belongs to a later increment.
 
-## Arquitectura y alcance
+## Architecture and scope
 
-[Decisión local-first](docs/architecture.md) · [Organización del código](docs/code-structure.md) · [Perfil, medidas, sueño y navegación](docs/personal-area.md) · [Incremento 2](docs/increment-2.md) · [Sincronización general prevista](docs/sync-protocol.md) · [IA y respaldos previstos](docs/backup-and-ai.md) · [Pruebas](docs/testing.md) · [Verificación](docs/verification.md).
+[Local-first decision](docs/architecture.md) · [Code organization](docs/code-structure.md) · [Profile, measurements, sleep and navigation](docs/personal-area.md) · [Increment 2](docs/increment-2.md) · [Planned general sync](docs/sync-protocol.md) · [Planned AI and backups](docs/backup-and-ai.md) · [Testing](docs/testing.md) · [Verification](docs/verification.md).
 
-El teléfono es la fuente principal de verdad. El reloj guarda rutinas y sesiones propias en Room, con cronómetro, elección libre de ejercicio y registro de reps/carga. Envía automáticamente las sesiones y el pulso; el teléfono importa al abrir o mantener abierta Ritmo. Puedes transferir el control de una sesión activa: el dispositivo espera la confirmación antes de registrar, conservando UUID, series y tiempo. [Contratos, conflictos y límites](docs/watch-training.md). Health Connect y Samsung deben verificarse en el teléfono real. Importación de descargas de Samsung, AIContextExporter y respaldos JSON/cifrados completos siguen para siguientes incrementos.
+The phone is the main source of truth. The watch stores its own routines and sessions in Room, with a stopwatch, free exercise choice and reps/load logging. It sends sessions and heart rate automatically; the phone imports when Ritmo is opened or kept open. You can hand off control of an active session: the device waits for confirmation before recording, preserving UUIDs, sets and time. [Contracts, conflicts and limits](docs/watch-training.md). Health Connect and Samsung must be verified on the real phone. Importing Samsung downloads, AIContextExporter and full JSON/encrypted backups remain for later increments.
 
 ```text
 lib/
-  app.dart              # arranque de MaterialApp
-  app/                  # rutas y tema
-  application/          # día seleccionado compartido
-  data/                 # conexión, tablas por área y migraciones SQLite 1–8 → 9
-  domain/               # modelos, fechas, unidades, validación y contratos
+  app.dart              # MaterialApp bootstrap
+  app/                  # routes and theme
+  application/          # shared selected day
+  data/                 # connection, per-area tables and SQLite migrations 1–8 → 9
+  domain/               # models, dates, units, validation and contracts
   features/
-    home/               # resumen del día y accesos rápidos
-    settings/           # perfil, metas y preferencias locales
-    reminders/          # horarios diarios y programación local Android
-    body/               # peso y cintura por fecha
-    sleep/              # fases reales e importación automática autorizada
-    routines/           # plantillas de ejercicios, objetivos y cargas
-    hydration/          # agua por fecha, hora e historial
-    workouts/           # entrenamiento, registro rápido, series y cronómetro
-    running/            # carreras manuales, GPS y recuperación
-    nutrition/          # diario, banco de alimentos, macros y menús
-    wear/               # catálogo, validación y recepción de sesiones del reloj
-    pulse/              # importación y estado del pulso del Watch
-    statistics/         # agregados y gráficas de registros propios
-    health/             # Health Connect, histórico Samsung y gráficas
-    calendar/           # calendario del diario
-  platform/             # adaptadores Android: almacenamiento, GPS, salud y reloj
-  ui/                   # componentes, paleta, marca, gráficas y errores compartidos
-android/wear/           # companion Compose / Room / Health Services
-assets/branding/        # SVG original del icono
-bin/                    # scripts ejecutables
-dist/                   # APK listos para instalar (generados, fuera de Git)
-test/                   # SQLite, migraciones, cálculos y UI
-integration_test/       # recorrido real Android sobre una base temporal
+    home/               # daily summary and shortcuts
+    settings/           # profile, targets and local preferences
+    reminders/          # daily schedules and local Android scheduling
+    body/               # weight and waist by date
+    sleep/              # real stages and authorized automatic import
+    routines/           # exercise templates, targets and loads
+    hydration/          # water by date, time and history
+    workouts/           # training, quick logging, sets and stopwatch
+    running/            # manual runs, GPS and recovery
+    nutrition/          # journal, food bank, macros and menus
+    wear/               # catalog, validation and reception of watch sessions
+    pulse/              # Watch heart-rate import and status
+    statistics/         # aggregates and charts of own records
+    health/             # Health Connect, Samsung history and charts
+    calendar/           # journal calendar
+  platform/             # Android adapters: storage, GPS, health and watch
+  ui/                   # shared components, palette, brand, charts and errors
+android/wear/           # Compose / Room / Health Services companion
+assets/branding/        # original icon SVG
+bin/                    # executable scripts
+dist/                   # ready-to-install APKs (generated, outside Git)
+test/                   # SQLite, migrations, calculations and UI
+integration_test/       # real Android flow on a temporary database
 ```
 
-Los módulos con persistencia separan `data/`, `application/` y `presentation/`. Los formularios y tarjetas viven en `presentation/widgets/`; las pantallas conectan el estado con esos componentes. SQLite 9 conserva los registros anteriores y añade la hora nullable de las medidas. Room mantiene su esquema 2 y amplía los sobres versionados de transporte. [Flujos y detalles](docs/routines-and-daily-records.md) · [Recordatorios](docs/local-reminders.md).
+Modules with persistence separate `data/`, `application/` and `presentation/`. Forms and cards live in `presentation/widgets/`; screens connect state to those components. SQLite 9 keeps previous records and adds the nullable time of measurements. Room keeps its schema 2 and extends the versioned transport envelopes. [Flows and details](docs/routines-and-daily-records.md) · [Reminders](docs/local-reminders.md).

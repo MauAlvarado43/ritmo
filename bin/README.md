@@ -1,33 +1,33 @@
-# Scripts del proyecto
+# Project scripts
 
-Ejecutables Bash para Linux. Funcionan desde cualquier directorio: localizan la raíz del proyecto y Flutter automáticamente. Se necesitan `flock` y `setsid` de util-linux; los comandos Flutter se serializan porque comparten archivos Android generados. No ejecutar comandos Flutter manuales en paralelo con estos scripts. El emulador inicia en su propia sesión y permanece abierto al terminar el script.
+Bash executables for Linux. They work from any directory: they locate the project root and Flutter automatically. `flock` and `setsid` from util-linux are required; Flutter commands are serialized because they share generated Android files. Don't run manual Flutter commands in parallel with these scripts. The emulator starts in its own session and stays open after the script ends.
 
-| Comando | Acción |
+| Command | Action |
 | --- | --- |
-| `bin/setup.sh` | dependencias + generación Drift |
-| `bin/generate.sh` | regenerar Drift después de cambiar el esquema |
-| `bin/check.sh` | verificar formato sin modificar archivos, analizar y ejecutar pruebas locales |
-| `bin/check-android.sh` | pruebas Kotlin de recordatorios y sesiones del reloj |
-| `bin/build.sh` / `bin/build.sh release` | APK release ARM64 para Galaxy S24 Ultra → `dist/ritmo-phone-release.apk` |
-| `bin/build.sh debug` | APK debug universal para emulador/teléfono → `dist/ritmo-phone-debug.apk` |
-| `bin/build-watch.sh` / `bin/build-watch.sh release` | APK release del companion Wear OS → `dist/ritmo-watch-release.apk` |
-| `bin/build-watch.sh debug` | APK debug del companion → `dist/ritmo-watch-debug.apk` |
-| `bin/icons.sh` | regenerar iconos launcher desde el SVG propio (Python + cairosvg) |
-| `bin/run.sh [ID]` | compilar, instalar y ejecutar con hot reload |
-| `bin/integration-test.sh [ID]` | perfil, flujos de datos, reutilización/borrado, detalle/play y reordenamiento de rutinas, grupos y formularios con teclado Android real |
-| `bin/doctor.sh` | diagnóstico, dispositivos y AVD disponibles |
-| `bin/emulator-setup.sh` | instalar emulador/imagen y crear AVD, conservando uno existente |
-| `bin/emulator.sh` | iniciar AVD en ventana y esperar el arranque |
-| `bin/emulator.sh --headless` | iniciar sin ventana para pruebas automatizadas |
-| `bin/emulator-stop.sh [ID]` | cerrar emulador sin borrar datos |
-| `bin/gps-demo.sh [ID_EMULADOR]` | ruta GPS simulada para comprobar la medición; sólo emuladores |
-| `bin/prototype.sh [PUERTO]` | vista previa HTML interactiva de celular y reloj en `http://127.0.0.1:4173/` |
+| `bin/setup.sh` | dependencies + Drift generation |
+| `bin/generate.sh` | regenerate Drift after changing the schema |
+| `bin/check.sh` | check formatting without modifying files, analyze and run local tests |
+| `bin/check-android.sh` | Kotlin tests for reminders and watch sessions |
+| `bin/build.sh` / `bin/build.sh release` | ARM64 release APK for the Galaxy S24 Ultra → `dist/ritmo-phone-release.apk` |
+| `bin/build.sh debug` | universal debug APK for emulator/phone → `dist/ritmo-phone-debug.apk` |
+| `bin/build-watch.sh` / `bin/build-watch.sh release` | Wear OS companion release APK → `dist/ritmo-watch-release.apk` |
+| `bin/build-watch.sh debug` | companion debug APK → `dist/ritmo-watch-debug.apk` |
+| `bin/icons.sh` | regenerate launcher icons from the original SVG (Python + cairosvg) |
+| `bin/run.sh [ID]` | build, install and run with hot reload |
+| `bin/integration-test.sh [ID]` | profile, data flows, reuse/deletion, routine detail/play and reordering, groups and forms with the real Android keyboard |
+| `bin/doctor.sh` | diagnostics, available devices and AVDs |
+| `bin/emulator-setup.sh` | install emulator/image and create the AVD, keeping an existing one |
+| `bin/emulator.sh` | start the AVD in a window and wait for boot |
+| `bin/emulator.sh --headless` | start without a window for automated tests |
+| `bin/emulator-stop.sh [ID]` | close the emulator without erasing data |
+| `bin/gps-demo.sh [EMULATOR_ID]` | simulated GPS route to check measurement; emulators only |
+| `bin/prototype.sh [PORT]` | interactive HTML preview of the phone and watch at `http://127.0.0.1:4173/` |
 
-Todos aceptan `--help`. Un fallo detiene el script y devuelve exit code no cero. No se limpian SQLite ni datos del AVD automáticamente.
+All of them accept `--help`. A failure stops the script and returns a non-zero exit code. SQLite and AVD data are never cleaned automatically.
 
-## APK para instalar
+## APKs to install
 
-Ambos scripts de build usan **release por defecto** y reúnen los APK en `dist/`:
+Both build scripts use **release by default** and collect the APKs in `dist/`:
 
 ```sh
 bin/build.sh
@@ -40,20 +40,20 @@ dist/
   ritmo-watch-release.apk
 ```
 
-La carpeta se crea automáticamente y queda excluida de Git. Cada compilación exitosa copia y reemplaza únicamente el APK del dispositivo/modo elegido. Flutter y Gradle conservan sus salidas de trabajo en `build/`. Ambos release usan la clave local de desarrollo ya configurada para poder actualizar las instalaciones personales y conectar Data Layer.
+The folder is created automatically and excluded from Git. Each successful build copies and replaces only the APK for the chosen device/mode. Flutter and Gradle keep their working outputs in `build/`. Both releases use the already configured local development key so personal installs can be updated and the Data Layer can connect.
 
-Para depuración puedes indicar `debug` explícitamente; esos archivos tienen nombres distintos. `bin/run.sh` continúa usando debug para hot reload.
+For debugging you can pass `debug` explicitly; those files have different names. `bin/run.sh` still uses debug for hot reload.
 
-## Desarrollo en emulador
+## Emulator development
 
 ```sh
 bin/setup.sh
-bin/emulator-setup.sh       # sólo la primera vez; descarga la imagen Android
+bin/emulator-setup.sh       # first time only; downloads the Android image
 bin/emulator.sh
 bin/run.sh emulator-5554
 ```
 
-`bin/run.sh` mantiene la terminal abierta: `r` hace hot reload, `R` hot restart y `q` cierra la ejecución. Termina ese comando antes de ejecutar build/check/integration-test, pues conserva el lock del proyecto.
+`bin/run.sh` keeps the terminal open: `r` hot reloads, `R` hot restarts and `q` quits. Stop that command before running build/check/integration-test, since it holds the project lock.
 
 ```sh
 bin/integration-test.sh emulator-5554
@@ -62,39 +62,39 @@ bin/build.sh release
 bin/emulator-stop.sh
 ```
 
-El script de integración fija `--no-uninstall`: Flutter no desinstala la app ni su SQLite al terminar. Las pruebas usan bases temporales separadas y sustituyen el planificador de avisos para conservar su configuración personal; después ejecuta `bin/run.sh` para volver al entrypoint normal.
+The integration script sets `--no-uninstall`: Flutter doesn't uninstall the app or its SQLite when it finishes. The tests use separate temporary databases and substitute the reminder scheduler to keep your personal configuration; afterwards run `bin/run.sh` to go back to the normal entrypoint.
 
-Sin ID, run/integration-test seleccionan el único dispositivo Android conectado. Si hay varios, piden un ID explícito, sin elegir arbitrariamente entre teléfono y emulador.
+Without an ID, run/integration-test select the only connected Android device. If there are several, they ask for an explicit ID instead of arbitrarily choosing between phone and emulator.
 
-El AVD predeterminado es `fitness_local_api36`, Android API 36 con Google APIs y arquitectura compatible con el host. El nombre del AVD es distinto del ID ADB `emulator-5554`. El puerto debe ser par, entre 5554 y 5682. Conserva datos entre arranques; no usa `-wipe-data`. El log se guarda en `.local/emulator.log` y el lock en `.local/flutter.lock`, ambos excluidos de versionado.
+The default AVD is `fitness_local_api36`, Android API 36 with Google APIs and an architecture compatible with the host. The AVD name is different from the ADB ID `emulator-5554`. The port must be even, between 5554 and 5682. Data is kept between boots; `-wipe-data` is not used. The log is stored in `.local/emulator.log` and the lock in `.local/flutter.lock`, both excluded from version control.
 
-## Rutas y opciones
+## Paths and options
 
-Normalmente no hace falta exportar variables: se usa PATH o `android/local.properties`, con fallback a `/opt/flutter` y `$HOME/Android/Sdk` en esta máquina. Para otra instalación:
+Normally there's no need to export variables: PATH or `android/local.properties` are used, with a fallback to `/opt/flutter` and `$HOME/Android/Sdk` on this machine. For another installation:
 
 ```sh
-export FITNESS_FLUTTER=/ruta/flutter/bin/flutter
-export FITNESS_ANDROID_SDK=/ruta/Android/Sdk
-export FITNESS_JAVA_HOME=/ruta/jdk-17
+export FITNESS_FLUTTER=/path/flutter/bin/flutter
+export FITNESS_ANDROID_SDK=/path/Android/Sdk
+export FITNESS_JAVA_HOME=/path/jdk-17
 ```
 
-Para un AVD/puerto distinto, usa las mismas variables al crearlo, arrancarlo y detenerlo:
+For a different AVD/port, use the same variables when creating, starting and stopping it:
 
 ```sh
-FITNESS_AVD=fitness_otro bin/emulator-setup.sh
-FITNESS_AVD=fitness_otro FITNESS_EMULATOR_PORT=5556 bin/emulator.sh
+FITNESS_AVD=fitness_other bin/emulator-setup.sh
+FITNESS_AVD=fitness_other FITNESS_EMULATOR_PORT=5556 bin/emulator.sh
 bin/run.sh emulator-5556
 bin/emulator-stop.sh emulator-5556
 ```
 
-`FITNESS_SYSTEM_IMAGE` permite una imagen distinta compatible con la máquina, por ejemplo `system-images;android-35;google_apis;x86_64`. La creación usa el perfil genérico `medium_phone`. La instalación descarga paquetes del SDK; no acepta licencias mediante un `yes` automático. Si SDK Manager pide una licencia nueva, hay que revisarla y aceptarla para continuar.
+`FITNESS_SYSTEM_IMAGE` allows a different image compatible with the machine, for example `system-images;android-35;google_apis;x86_64`. Creation uses the generic `medium_phone` profile. Installation downloads SDK packages; it doesn't accept licenses through an automatic `yes`. If SDK Manager asks for a new license, you have to review and accept it to continue.
 
-`FITNESS_AVD_DIRECTORY` permite cambiar el directorio de AVD. Los scripts fijan `ANDROID_AVD_HOME` para que avdmanager y emulator usen la misma ubicación, incluido el directorio XDG de esta máquina.
+`FITNESS_AVD_DIRECTORY` allows changing the AVD directory. The scripts set `ANDROID_AVD_HOME` so avdmanager and emulator use the same location, including this machine's XDG directory.
 
-## Alcance de la emulación
+## Emulation scope
 
-El emulador permite comprobar UI, Kotlin, SQLite, reinicio y el flujo offline de la aplicación. No reproduce Samsung One UI ni garantiza el comportamiento de sensores, batería o integración con un Galaxy Watch físico. Estas comprobaciones permanecen en el [recorrido del S24 Ultra](../docs/run-on-galaxy.md). El companion de pulso del reloj ya compila; la prueba física está pendiente, como describe [la guía Watch](../docs/watch-pulse.md).
+The emulator can check UI, Kotlin, SQLite, restarts and the app's offline flow. It doesn't reproduce Samsung One UI nor guarantee the behavior of sensors, battery or integration with a physical Galaxy Watch. Those checks remain in the [S24 Ultra walkthrough](../docs/run-on-galaxy.md). The watch heart-rate companion already builds; the physical test is pending, as described in [the Watch guide](../docs/watch-pulse.md).
 
-Referencias: [Android Emulator por CLI](https://developer.android.com/studio/run/emulator-commandline) y [aceleración del emulador](https://developer.android.com/studio/run/emulator-acceleration).
+References: [Android Emulator from the command line](https://developer.android.com/studio/run/emulator-commandline) and [emulator acceleration](https://developer.android.com/studio/run/emulator-acceleration).
 
-Para la integración GPS, concede ubicación precisa a Ritmo y usa `bin/integration-test.sh emulator-5554 --gps`. En otra terminal inicia `bin/gps-demo.sh emulator-5554`; el movimiento simulado dura 90 s. La prueba usa una base temporal y no agrega carreras a tu base normal. El comando sin `--gps` prueba fuerza, comidas, carrera manual y gráficas sin depender del sensor.
+For the GPS integration, grant Ritmo precise location and use `bin/integration-test.sh emulator-5554 --gps`. In another terminal start `bin/gps-demo.sh emulator-5554`; the simulated movement lasts 90 s. The test uses a temporary database and doesn't add runs to your normal database. The command without `--gps` tests strength, meals, manual running and charts without depending on the sensor.

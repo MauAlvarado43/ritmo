@@ -2,10 +2,10 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 if [[ "${1:-}" == --help ]]; then
-  printf '%s\n' 'Uso: bin/doctor.sh — muestra herramientas y dispositivos disponibles.'
+  printf '%s\n' 'Usage: bin/doctor.sh — shows available tools and devices.'
   exit 0
 fi
-[[ $# -eq 0 ]] || fitness_fail 'Uso: bin/doctor.sh'
+[[ $# -eq 0 ]] || fitness_fail 'Usage: bin/doctor.sh'
 fitness_flutter
 fitness_sdk
 fitness_lock

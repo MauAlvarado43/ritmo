@@ -1,10 +1,10 @@
-# Respaldo y asistentes de IA (contratos para siguientes incrementos)
+# Backup and AI assistants (contracts for upcoming increments)
 
-Este diseño pertenece al MVP completo. El incremento 1 no muestra acciones de respaldo ni IA: estos servicios aún no están implementados.
+This design belongs to the full MVP. Increment 1 shows no backup or AI actions: these services are not implemented yet.
 
-## Respaldo JSON versionado
+## Versioned JSON backup
 
-`BackupService.export()` lee un snapshot consistente en transacción de lectura. El archivo incluye todas las entidades, tombstones y procedencia de los módulos implementados; nunca sólo lo visible en historial. No copiar un archivo SQLite mientras WAL contiene cambios. Distinguir `formatVersion`, `databaseSchemaVersion` y versiones de dominios.
+`BackupService.export()` reads a consistent snapshot inside a read transaction. The file includes all entities, tombstones and provenance of the implemented modules; never just what is visible in history. Don't copy a SQLite file while the WAL holds changes. Distinguish `formatVersion`, `databaseSchemaVersion` and domain versions.
 
 ```json
 {
@@ -20,30 +20,30 @@ Este diseño pertenece al MVP completo. El incremento 1 no muestra acciones de r
 }
 ```
 
-El ejemplo ilustra el sobre, no un backup válido: counts debe coincidir con los arrays reales. Serialización canónica definida con RFC 8785/JCS para el objeto `data` y un segundo hash del manifiesto para proteger también metadatos/counts, excluyendo `integrity`. Implementación debe usar una librería probada y vectores de conformidad, no asumir que ordenar claves basta para JCS. Hashes detectan corrupción; una persona que altera el archivo puede recalcularlos. Autenticidad requiere AEAD/firma, fuera del formato plano.
+The example illustrates the envelope, not a valid backup: counts must match the real arrays. Canonical serialization defined with RFC 8785/JCS for the `data` object, and a second manifest hash that also protects metadata/counts, excluding `integrity`. The implementation must use a proven library and conformance vectors, not assume that sorting keys is enough for JCS. Hashes detect corruption; someone who alters the file can recompute them. Authenticity requires AEAD/signatures, outside the plain format.
 
-Separar identidad local y estado de transporte de datos de dominio. Guardar auditoría/candidatos pendientes para evitar pérdida, pero nunca reproducir ciegamente ACK, cursores o colas antiguas tras restaurar. El nuevo equipo recibe deviceId y databaseGenerationId nuevos; se reconstruye outbox de snapshots y se reconcilia con reloj. Un respaldo hecho sólo en el teléfono no incluye capturas que aún existen únicamente en Room; mostrar esa limitación y permitir respaldo local del reloj antes de resetearlo.
+Keep local identity and transport state separate from domain data. Store audit/pending candidates to avoid loss, but never blindly replay old ACKs, cursors or queues after a restore. The new device gets a new deviceId and databaseGenerationId; the snapshot outbox is rebuilt and reconciled with the watch. A backup taken only on the phone doesn't include captures that still exist only in Room; show that limitation and allow a local watch backup before resetting it.
 
-`BackupService.inspect(bytes)` valida formato/versión, UTF-8, tamaño máximo, hashes, counts, UUID, duplicados, FK, timestamps, estados, rangos y unidades. Verifica una copia temporal de la base mediante `integrity_check` y `foreign_key_check`; no modifica la base activa. Rechazar versiones futuras no soportadas. Migrar formatos antiguos en pasos explícitos antes de restaurar.
+`BackupService.inspect(bytes)` validates format/version, UTF-8, maximum size, hashes, counts, UUIDs, duplicates, FKs, timestamps, states, ranges and units. It verifies a temporary copy of the database with `integrity_check` and `foreign_key_check`; it doesn't modify the active database. Reject unsupported future versions. Migrate old formats in explicit steps before restoring.
 
-`restore(plan)` exige previsualización de fecha, conteos y política. Inicialmente ofrecer reemplazo completo explícito; crear un respaldo previo de recuperación. Restaurar datos en una transacción con rollback y un marcador durable del resultado. Pausar workers de sync durante restauración; no tocar el reloj silenciosamente. Cerrar y reabrir providers/conexiones tras el commit. Una restauración interrumpida conserva la base previa o la nueva completa, nunca una mezcla parcial. La importación de mezcla se agrega posteriormente con detección de UUID/conflictos y sin duplicar registros.
+`restore(plan)` requires a preview of date, counts and policy. Initially offer explicit full replacement; create a prior recovery backup. Restore data in a transaction with rollback and a durable result marker. Pause sync workers during the restore; don't touch the watch silently. Close and reopen providers/connections after the commit. An interrupted restore keeps either the previous database or the complete new one, never a partial mix. Merge import is added later, with UUID/conflict detection and without duplicating records.
 
-Flujo Kotlin SAF: `ACTION_CREATE_DOCUMENT` (`application/json`) para exportar, `ACTION_OPEN_DOCUMENT` para importar; trabajar con content URI, no permisos globales de almacenamiento. Mostrar errores de cancelación, espacio y permiso revocado. Exportar archivo final sólo cuando su contenido completo e integridad estén calculados. Probar round-trip incluyendo sesión activa, registros eliminados, importados y conflictos.
+Kotlin SAF flow: `ACTION_CREATE_DOCUMENT` (`application/json`) to export, `ACTION_OPEN_DOCUMENT` to import; work with content URIs, not global storage permissions. Show cancellation, space and revoked-permission errors. Export the final file only once its full content and integrity have been computed. Test the round-trip including an active session, deleted records, imported records and conflicts.
 
-Abstracciones futuras `BackupCodec`, `BackupDestination` y `BackupCipher` separan serialización, ubicación y cifrado. `DocumentUriDestination` admite almacenamiento local o proveedor elegido por el usuario mediante SAF. Para cifrado: formato nuevo versionado con AEAD (por ejemplo AES-GCM), nonce aleatorio, metadatos autenticados y derivación de clave desde passphrase con algoritmo/parámetros documentados. No usar exclusivamente una clave no exportable de Android Keystore para respaldos portables: no se recuperaría en otro teléfono. Nunca guardar passphrase con el backup. Sin cuentas ni backend propio obligatorio.
+Future `BackupCodec`, `BackupDestination` and `BackupCipher` abstractions separate serialization, location and encryption. `DocumentUriDestination` supports local storage or a user-chosen provider through SAF. For encryption: a new versioned format with AEAD (for example AES-GCM), random nonce, authenticated metadata and key derivation from a passphrase with documented algorithm/parameters. Don't rely solely on a non-exportable Android Keystore key for portable backups: it couldn't be recovered on another phone. Never store the passphrase with the backup. No accounts and no mandatory own backend.
 
-## AIContextExporter desacoplado
+## Decoupled AIContextExporter
 
-Contrato previsto, independiente de Flutter y de la integración con asistentes:
+Planned contract, independent of Flutter and of the assistant integration:
 
 ```text
 AIContextExporter.generate(ContextRequest) -> ContextArtifact
 
 ContextRequest:
-  startInclusive, endExclusive: instantes UTC
-  timeZoneId: zona IANA para agrupación/calendario
-  question: texto del usuario, puede estar vacío para resumen
-  categories: conjunto de DataCategory seleccionado explícitamente
+  startInclusive, endExclusive: UTC instants
+  timeZoneId: IANA zone for grouping/calendar
+  question: user text, may be empty for a summary
+  categories: explicitly selected set of DataCategory
   detail: compact | standard | detailed
   format: markdown | json
   mode: daily | weekly | monthly | custom
@@ -51,39 +51,39 @@ ContextRequest:
 ContextArtifact:
   content, mimeType, fileName, generatedAt, sourceRange
   includedCategories, excludedCategories, dataCoverage, calculationVersion
-  sourceRecordIds (sólo detailed/json), warnings de datos faltantes
+  sourceRecordIds (detailed/json only), missing-data warnings
 ```
 
-Las consultas leen registros reales de SQLite en snapshot de lectura. Ninguna lectura de datos excluidos en la selección. Rango `[start, end)`; fechas calendario se convierten según zona IANA, no asumiendo días de 24 horas. Semana inicia lunes; mes calendario, no últimos 30 días. Incluir zona y rango exacto en salida. Intervalos de métricas se recortan según definición del tipo, conservando procedencia. No incluir identificadores externos de dispositivo innecesarios.
+Queries read real SQLite records in a read snapshot. Excluded data is never read. Range `[start, end)`; calendar dates are converted according to the IANA zone, without assuming 24-hour days. Weeks start on Monday; a month is a calendar month, not the last 30 days. Include the zone and exact range in the output. Metric intervals are clipped according to the type's definition, keeping provenance. Don't include unnecessary external device identifiers.
 
-Categorías: **Perfil**, **Objetivos**, **Entrenamientos**, **Progresión de cargas**, **Series por grupo muscular**, **Peso y medidas**, **Nutrición**, **Recuperación**, **Métricas de salud**. Una categoría aún sin módulo/datos devuelve «Sin registros disponibles», nunca datos sintéticos. Perfil y metas usan vigencia al período, no se hacen pasar por observaciones.
+Categories: **Profile**, **Goals**, **Workouts**, **Load progression**, **Sets per muscle group**, **Weight and measurements**, **Nutrition**, **Recovery**, **Health metrics**. A category without a module/data yet returns «Sin registros disponibles», never synthetic data. Profile and goals use what was in effect during the period and are not passed off as observations.
 
-## Cálculos y formatos
+## Calculations and formats
 
-- Diario: sesiones completadas, ejercicios/series/reps/carga, entradas de alimentación/peso y métricas registradas. Sesiones activas van aparte y no inflan estadísticas de sesiones completadas.
-- Semanal y mensual: totales, cobertura de días y comparaciones con período equivalente cuando hay registros comparables.
-- Progresión: por exerciseId y modalidad/unidad, comparar máxima carga registrada y reps/carga por fecha. Nombre parecido no implica el mismo ejercicio; no comparar máquinas/modalidades distintas. Si se agrega 1RM estimado, rotularlo **estimación**, declarar fórmula y sus límites, conservar carga observada por separado.
-- Grupos musculares: contar series de trabajo completadas en grupo primario. Grupos secundarios en apartado separado, sin sumar dos veces al total. Warmups/excluidas van aparte. Sin catálogo de grupos, declarar ausencia de clasificación.
-- Nutrición: sumar macros/kcal registrados; días ausentes no equivalen a cero. Diferenciar etiqueta, entrada manual y estimación. Objetivo energético no equivale a ingesta observada.
-- Salud/recuperación: unidades documentadas, intervalos y origen; deduplicar por clave externa y evitar doble suma entre proveedores. No inferir diagnóstico ni rellenar sueño/datos faltantes.
-- Aritmética entera o decimal exacta hasta presentación. Versionar definiciones, política de redondeo y algoritmo; resultados independientes del asistente. Query fixtures prueban límites temporales, cambios de zona, ausencia de datos y exclusión por categoría.
+- Daily: completed sessions, exercises/sets/reps/load, nutrition/weight entries and recorded metrics. Active sessions are listed separately and don't inflate completed-session statistics.
+- Weekly and monthly: totals, day coverage and comparisons with the equivalent period when there are comparable records.
+- Progression: per exerciseId and modality/unit, compare the maximum recorded load and reps/load by date. A similar name doesn't mean the same exercise; don't compare different machines/modalities. If an estimated 1RM is added, label it as an **estimate**, state the formula and its limits, and keep the observed load separately.
+- Muscle groups: count completed working sets under the primary group. Secondary groups go in a separate section, without double-counting into the total. Warmups/excluded sets go separately. Without a group catalog, state that classification is missing.
+- Nutrition: sum recorded macros/kcal; missing days are not zero. Distinguish label, manual entry and estimate. An energy goal is not observed intake.
+- Health/recovery: documented units, intervals and origin; deduplicate by external key and avoid double-summing across providers. Don't infer diagnoses or fill in missing sleep/data.
+- Integer or exact decimal arithmetic until presentation. Version definitions, rounding policy and algorithm; results are independent of the assistant. Query fixtures test time boundaries, zone changes, missing data and per-category exclusion.
 
-JSON estructurado versionado incluye `recorded`, `goals`, `estimates`, unidades, provenance, coverage y calculationVersion como secciones separadas. Markdown incluye pregunta, período, categorías, registros, agregados deterministas, objetivos, estimaciones y datos ausentes. Contexto personalizado incluye sólo categorías seleccionadas y nivel de detalle; no envía la base completa para responder una pregunta.
+Versioned structured JSON includes `recorded`, `goals`, `estimates`, units, provenance, coverage and calculationVersion as separate sections. Markdown includes the question, period, categories, records, deterministic aggregates, goals, estimates and missing data. Custom context includes only the selected categories and detail level; it doesn't send the whole database to answer a question.
 
-Prompt plantilla: «Usa los datos registrados del período indicado. Los objetivos son metas, no resultados. Las estimaciones están etiquetadas y no son observaciones. No inventes registros ni conviertas datos ausentes en cero. Explica si la cobertura no permite responder. Pregunta del usuario: …». Pregunta y notas de usuario se delimitan como contenido; el exporter no interpreta instrucciones dentro de esos campos.
+Prompt template (exported in Spanish, like the rest of the app): «Usa los datos registrados del período indicado. Los objetivos son metas, no resultados. Las estimaciones están etiquetadas y no son observaciones. No inventes registros ni conviertas datos ausentes en cero. Explica si la cobertura no permite responder. Pregunta del usuario: …» — i.e. use the recorded data for the period; goals are targets, not results; estimates are labeled and are not observations; don't invent records or turn missing data into zero; explain when coverage doesn't allow an answer. The user's question and notes are delimited as content; the exporter doesn't interpret instructions inside those fields.
 
-Exportaciones del MVP completo: resumen diario, semanal, mensual, contexto personalizado, archivo JSON estructurado y texto Markdown legible por LLM. JSON exportado conserva datos estructurados calculados; editar la vista Markdown no cambia SQLite ni reescribe numéricos JSON. Mostrar qué formato se comparte.
+Full MVP exports: daily, weekly and monthly summaries, custom context, a structured JSON file and LLM-readable Markdown text. Exported JSON keeps the computed structured data; editing the Markdown view doesn't change SQLite or rewrite JSON numbers. Show which format is being shared.
 
-## Pantalla «Consultar con IA»
+## «Consultar con IA» screen
 
-1. Campo de pregunta, selector de período/modo y zona, categorías mediante checkboxes y nivel de detalle.
-2. «Generar contexto» ejecuta sólo consultas locales. Vista previa editable para Markdown/texto; muestra cobertura y categorías. Selección nueva invalida preview previa para no compartir categorías desmarcadas por error.
-3. «Compartir con IA» actúa sobre el texto **actual revisado**, abre `Intent.ACTION_SEND`, MIME `text/plain`, `Intent.EXTRA_TEXT` y `Intent.createChooser`. Botón explícito informa que el contenido saldrá de la app al elegir destino; no es necesario pedirlo nuevamente en cada apertura de UI.
-4. «Copiar contexto» escribe únicamente el texto elegido al clipboard por acción del usuario. «Exportar Markdown» y «Exportar JSON» usan SAF; indicar si Markdown fue editado. Para archivo compartido, content URI/FileProvider y permiso temporal de lectura.
-5. Manejar ausencia de receptores y cancelación; abrir Sharesheet no demuestra que el asistente recibió o contestó. Sin extracción automática de respuestas ni envío a destinos preseleccionados.
+1. Question field, period/mode and zone selector, category checkboxes and detail level.
+2. «Generar contexto» runs only local queries. Editable preview for Markdown/text; shows coverage and categories. A new selection invalidates the previous preview so unchecked categories aren't shared by mistake.
+3. «Compartir con IA» acts on the **current reviewed** text, opening `Intent.ACTION_SEND`, MIME `text/plain`, `Intent.EXTRA_TEXT` and `Intent.createChooser`. The explicit button makes clear that the content leaves the app when a target is chosen; there's no need to ask again every time the UI opens.
+4. «Copiar contexto» writes only the chosen text to the clipboard on user action. «Exportar Markdown» and «Exportar JSON» use SAF; indicate whether the Markdown was edited. For a shared file, a content URI/FileProvider and a temporary read permission.
+5. Handle the absence of receivers and cancellation; opening the Sharesheet doesn't prove the assistant received or answered. No automatic extraction of answers and no sending to preselected targets.
 
-No implementar URL de ChatGPT o Claude que prometa precargar una conversación estándar. Sólo habilitar integración directa si existe un deep link documentado, aplicable al caso, verificado y elegido por el usuario; por defecto Sharesheet y copiar/exportar funcionan sin esa suposición.
+Don't implement a ChatGPT or Claude URL that promises to prefill a standard conversation. Only enable direct integration if there is a documented deep link that applies to the case, has been verified and is chosen by the user; by default, Sharesheet and copy/export work without that assumption.
 
-`AssistantIntegration` futuro tendrá capacidades (`shareText`, `shareFile`, `documentedDeepLink`, `requiresAuthorization`) y `launch(userApprovedArtifact)`; adaptador MVP `AndroidSharesheetIntegration`. Ninguna llamada API ni login OAuth OpenAI/Anthropic en MVP. Adaptadores futuros aislados detrás de consentimiento específico, permisos y contratos documentados; no añadir stubs que aparenten conexiones funcionales.
+A future `AssistantIntegration` will have capabilities (`shareText`, `shareFile`, `documentedDeepLink`, `requiresAuthorization`) and `launch(userApprovedArtifact)`; the MVP adapter is `AndroidSharesheetIntegration`. No API calls and no OpenAI/Anthropic OAuth login in the MVP. Future adapters are isolated behind specific consent, permissions and documented contracts; don't add stubs that pretend to be working connections.
 
-Referencia: [Sharesheet oficial y ACTION_SEND](https://developer.android.com/training/sharing/send).
+Reference: [official Sharesheet and ACTION_SEND](https://developer.android.com/training/sharing/send).

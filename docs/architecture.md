@@ -1,134 +1,134 @@
-# Especificación: Fitness App Local-First
+# Specification: Local-First Fitness App
 
-Estado: diseño del MVP completo; implementación incremental. La entrega incluye [el incremento 2](increment-2.md), [la importación Samsung mediante Health Connect](samsung-health.md) y [perfil, medidas, sueño y nueva navegación](personal-area.md). SQLite usa versión 9. [Rutinas y registro con pocos toques](routines-and-daily-records.md) detalla el incremento actual. Las secciones «implementado versión 2» conservan la descripción del primer incremento; los campos y migraciones actuales se definen en `lib/data/app_database.dart` y en esos documentos.
+Status: full MVP design; incremental implementation. The delivery includes [increment 2](increment-2.md), [Samsung import through Health Connect](samsung-health.md) and [profile, measurements, sleep and new navigation](personal-area.md). SQLite is at version 9. [Routines and low-tap logging](routines-and-daily-records.md) details the current increment. The «implemented version 2» sections keep the description of the first increment; current fields and migrations are defined in `lib/data/app_database.dart` and in those documents.
 
-Este documento sustituye las dependencias de backend de la especificación anterior, cuyo texto no se encontraba en el workspace.
+This document replaces the backend dependencies of the previous specification, whose text was not in the workspace.
 
-## Decisión y límites
+## Decision and boundaries
 
-Uso inicial personal en Samsung Galaxy S24 Ultra y Galaxy Watch 6. El teléfono es la autoridad de datos canónicos; el reloj puede registrar sesiones y series desconectado. El MVP no necesita FastAPI, PostgreSQL, Redis, Docker, usuarios, autenticación, servicios cloud ni APIs comerciales de IA. No hay un servidor propio ni llamadas automáticas a asistentes externos.
+Initial personal use on a Samsung Galaxy S24 Ultra and Galaxy Watch 6. The phone is the authority for canonical data; the watch can record sessions and sets while disconnected. The MVP needs no FastAPI, PostgreSQL, Redis, Docker, users, authentication, cloud services or commercial AI APIs. There is no own server and no automatic calls to external assistants.
 
-| Capa | Stack | Responsabilidad |
+| Layer | Stack | Responsibility |
 | --- | --- | --- |
-| Teléfono | Flutter, Riverpod, GoRouter | UI, navegación y estado reactivo |
-| Persistencia teléfono | Drift + SQLite | fuente principal de verdad, consultas y migraciones |
-| Android | Kotlin, canales Flutter | Health Connect, Sharesheet, SAF y Data Layer |
-| Reloj | Kotlin, Jetpack Compose for Wear OS | registrar sesiones y series sin teléfono |
-| Persistencia reloj | Room + SQLite | datos de trabajo, outbox e inbox durables |
-| Sensores reloj | Wear OS Health Services | métricas disponibles y autorizadas en el dispositivo |
-| Transporte | Wear OS Data Layer | transportar operaciones, ACK y snapshots; nunca sustituir SQLite/Room |
-| Métricas externas | Health Connect | importar únicamente tipos soportados y autorizados |
-| IA | exportación local + Android Sharesheet | preparar y compartir contexto elegido por el usuario |
+| Phone | Flutter, Riverpod, GoRouter | UI, navigation and reactive state |
+| Phone persistence | Drift + SQLite | main source of truth, queries and migrations |
+| Android | Kotlin, Flutter channels | Health Connect, Sharesheet, SAF and Data Layer |
+| Watch | Kotlin, Jetpack Compose for Wear OS | record sessions and sets without the phone |
+| Watch persistence | Room + SQLite | durable working data, outbox and inbox |
+| Watch sensors | Wear OS Health Services | metrics available and authorized on the device |
+| Transport | Wear OS Data Layer | carry operations, ACKs and snapshots; never replace SQLite/Room |
+| External metrics | Health Connect | import only supported and authorized types |
+| AI | local export + Android Sharesheet | prepare and share context chosen by the user |
 
-La versión inicial compilable implementa sólo el flujo de entrenamiento del teléfono. El puente Kotlin obtiene `Context.noBackupFilesDir` para alojar SQLite fuera de backups/transferencias automáticas Android. Health Connect, Sharesheet y Data Layer se añadirán cuando exista el módulo que los use.
+The initial buildable version implements only the phone's training flow. The Kotlin bridge obtains `Context.noBackupFilesDir` to host SQLite outside automatic Android backups/transfers. Health Connect, Sharesheet and Data Layer will be added when the module that uses them exists.
 
-## Dependencias y flujo de datos
+## Dependencies and data flow
 
 ```mermaid
 flowchart LR
     UI[Flutter / GoRouter] --> State[Riverpod]
     State --> Repo[WorkoutRepository]
-    Repo --> DB[(Drift / SQLite teléfono)]
-    DB --> Export[AIContextExporter futuro]
-    Export --> Preview[Previsualización editable]
+    Repo --> DB[(Drift / phone SQLite)]
+    DB --> Export[Future AIContextExporter]
+    Export --> Preview[Editable preview]
     Preview --> Share[Kotlin / ACTION_SEND]
-    Watch[Compose Wear OS] --> Room[(Room reloj)]
-    Room --> Sync[Catálogo y snapshots con ACK]
+    Watch[Compose Wear OS] --> Room[(Watch Room)]
+    Room --> Sync[Catalog and snapshots with ACK]
     Sync <--> Layer[Wear OS Data Layer]
-    Layer <--> Bridge[Puente Kotlin teléfono]
+    Layer <--> Bridge[Phone Kotlin bridge]
     Bridge --> Repo
-    HC[Health Connect] --> Import[Importador Kotlin futuro]
+    HC[Health Connect] --> Import[Future Kotlin importer]
     Import --> DB
 ```
 
-Repositorios encapsulan transacciones; la UI no conoce SQL. Los servicios de resúmenes, respaldos y sincronización dependerán de repositorios/consultas, no de widgets ni del ciclo de vida de una pantalla. Errores de almacenamiento se muestran sin declarar éxito; ningún cambio depende de conectividad.
+Repositories encapsulate transactions; the UI knows nothing about SQL. Summary, backup and sync services will depend on repositories/queries, not on widgets or a screen's lifecycle. Storage errors are shown without claiming success; no change depends on connectivity.
 
-## Esquema implementado (versión 2)
+## Implemented schema (version 2)
 
-Timestamps: enteros, milisegundos Unix UTC. Conservar también el offset de inicio de sesión para documentar el tiempo local original. UUID v4 de sesión, ejercicio registrado, serie, operación y dispositivo. Una reinstalación/restauración genera una nueva identidad de instalación; preserva UUID de registros.
+Timestamps: integers, Unix UTC milliseconds. Also keep the session start offset to document the original local time. UUID v4 for session, recorded exercise, set, operation and device. A reinstall/restore generates a new installation identity; record UUIDs are preserved.
 
-| Tabla | Columnas principales / restricciones |
+| Table | Main columns / constraints |
 | --- | --- |
 | `workout_sessions` | `id` PK UUID; `title`; `status` (`in_progress`, `completed`); `started_at_ms`; `started_offset_minutes`; `completed_at_ms` nullable; `created_at_ms`; `updated_at_ms`; `revision` > 0; `origin_device_id` |
-| `session_exercises` | `id` PK UUID; `session_id` FK; `name` (snapshot del nombre); `position` >= 0; `created_at_ms`; UNIQUE(session_id, position) |
+| `session_exercises` | `id` PK UUID; `session_id` FK; `name` (name snapshot); `position` >= 0; `created_at_ms`; UNIQUE(session_id, position) |
 | `workout_sets` | `id` PK UUID; `exercise_id` FK; `position` >= 0; `repetitions` 1..1000; `weight_grams` 0..2000000; `recorded_at_ms`; UNIQUE(exercise_id, position) |
-| `local_metadata` | `key` PK; `value`; identidad de instalación |
+| `local_metadata` | `key` PK; `value`; installation identity |
 | `pending_operations` | `id` PK UUID; `session_id` FK; `base_revision`; `revision`; `created_at_ms`; `payload_json`; `payload_sha256`; UNIQUE(session_id, revision) |
 
-Índice parcial único: sólo una sesión `in_progress` en el teléfono. Índices para historial y las FK. CHECK de estado/fecha de finalización; FK activas en cada conexión. Cargas se almacenan como gramos enteros: 22,5 kg = 22500 g. Volumen = SUM(repeticiones × gramos) / 1000 en kg·repeticiones. No incluye peso corporal, no representa trabajo físico ni gasto energético. Los nombres son snapshots para que cambiar un futuro catálogo no altere el historial.
+Unique partial index: only one `in_progress` session on the phone. Indexes for history and the FKs. CHECK on status/completion date; FKs enabled on every connection. Loads are stored as integer grams: 22.5 kg = 22500 g. Volume = SUM(repetitions × grams) / 1000 in kg·reps. It doesn't include body weight and doesn't represent physical work or energy expenditure. Names are snapshots so that changing a future catalog doesn't alter history.
 
-Cada cambio incrementa la revisión del agregado sesión y escribe su snapshot en `pending_operations` dentro de una única transacción. La eliminación de una serie queda representada por la revisión completa posterior. Este diario es preparación local, no un motor de sincronización. Sus registros no se purgan antes de contar con ACK y una política de retención implementados.
+Each change increments the session aggregate's revision and writes its snapshot to `pending_operations` inside a single transaction. Deleting a set is represented by the subsequent full revision. This journal is local preparation, not a sync engine. Its records are not purged before ACK and a retention policy are implemented.
 
-La versión 1 se define como el esquema base de las cuatro primeras tablas y se conserva como fixture SQL. La migración 1 → 2 agrega `pending_operations` y una operación inicial de snapshot para cada sesión existente, sin cambiar IDs ni borrar datos. La primera entrega crea directamente la versión 2. Esquema SQL base y pruebas de migración forman parte del repositorio; no se migró ningún backend anterior. Ninguna migración destructiva o downgrade automático está permitido.
+Version 1 is defined as the base schema of the first four tables and is kept as a SQL fixture. Migration 1 → 2 adds `pending_operations` and an initial snapshot operation for each existing session, without changing IDs or deleting data. The first delivery creates version 2 directly. The base SQL schema and migration tests are part of the repository; no previous backend was migrated. No destructive migration or automatic downgrade is allowed.
 
-## Esquema futuro, por incrementos
+## Future schema, by increment
 
-Estas tablas no existen todavía. Se añadirán mediante migraciones reales al implementar cada módulo; no se crean tablas vacías para aparentar funciones.
+These tables don't exist yet. They will be added through real migrations when each module is implemented; empty tables are not created to pretend features exist.
 
-| Dominio | Tablas previstas y claves |
+| Domain | Planned tables and keys |
 | --- | --- |
-| Rutinas | `exercises` (UUID, nombre, tipo de carga, grupos); `muscle_groups`; `exercise_muscles` (grupo primario/secundario); `routines`; `routine_exercises` (orden, series/reps/carga objetivo). La sesión guarda una copia del plan y `routine_id` opcional. |
-| Sincronización | `devices`; `sync_inbox` (operation_id PK, hash, resultado durable); `sync_outbox` (operación, intentos, next_attempt); `sync_conflicts` (candidatos, revisión base, resolución); `sync_transfers` y `sync_chunks` (transfer_id, secuencia, hash); `canonical_changes` (cursor monotónico teléfono); tombstones/cancelación. Migrar `pending_operations` al outbox sin cambiar operation_id. |
-| Perfil / metas | `profile`; `goals` (tipo, unidad, período, objetivo, vigencia); todos los valores de metas separados de los registros observados. |
-| Peso / medidas | `body_measurements` (tipo, unidad canónica, valor escalado, measured_at, fuente). |
-| Nutrición | `food_entries` y `food_macros` (kcal, proteína/carbohidratos/grasa en unidades enteras escaladas, procedencia y si son estimados). Entrada manual en MVP; sin una API alimentaria obligatoria. |
-| Recuperación | `recovery_entries` (sueño subjetivo, dolor/fatiga, escala documentada); métricas importadas en tabla de salud. |
-| Salud | `health_records` (tipo, source_package, external_id, source_modified_at, intervalo, unidad, valor); UNIQUE(source_package, tipo, external_id); `health_import_cursors` y muestras hijas para frecuencia cardiaca. |
+| Routines | `exercises` (UUID, name, load type, groups); `muscle_groups`; `exercise_muscles` (primary/secondary group); `routines`; `routine_exercises` (order, target sets/reps/load). The session stores a copy of the plan and an optional `routine_id`. |
+| Sync | `devices`; `sync_inbox` (operation_id PK, hash, durable result); `sync_outbox` (operation, attempts, next_attempt); `sync_conflicts` (candidates, base revision, resolution); `sync_transfers` and `sync_chunks` (transfer_id, sequence, hash); `canonical_changes` (monotonic phone cursor); tombstones/cancellation. Migrate `pending_operations` to the outbox without changing operation_id. |
+| Profile / goals | `profile`; `goals` (type, unit, period, target, validity); all goal values kept separate from observed records. |
+| Weight / measurements | `body_measurements` (type, canonical unit, scaled value, measured_at, source). |
+| Nutrition | `food_entries` and `food_macros` (kcal, protein/carbs/fat in scaled integer units, provenance and whether they are estimates). Manual entry in the MVP; no mandatory food API. |
+| Recovery | `recovery_entries` (subjective sleep, soreness/fatigue, documented scale); imported metrics in the health table. |
+| Health | `health_records` (type, source_package, external_id, source_modified_at, interval, unit, value); UNIQUE(source_package, type, external_id); `health_import_cursors` and child samples for heart rate. |
 
-Registros sincronizables incorporarán UUID, revisión, created/updated/deleted timestamps, source/origin y provenance. Borrados sincronizados serán tombstones; no se borrará una entidad aún referenciada por operaciones sin ACK. Carga y unidad deben ser compatibles con el ejercicio: en futuras modalidades separar carga externa, asistencia y peso corporal. No comparar cargas de ejercicios distintos.
+Syncable records will include UUID, revision, created/updated/deleted timestamps, source/origin and provenance. Synced deletions will be tombstones; an entity still referenced by unacknowledged operations will not be deleted. Load and unit must be compatible with the exercise: future modalities should separate external load, assistance and body weight. Don't compare loads across different exercises.
 
-## Flujo offline del teléfono, implementado
+## Phone offline flow, implemented
 
-1. Iniciar: validar título, generar UUID, guardar sesión y operación en SQLite. La navegación a registro ocurre después del commit.
-2. Agregar ejercicio: persistir snapshot con UUID y orden dentro de una transacción.
-3. Agregar/eliminar serie: validar repeticiones/carga, actualizar agregado y escribir operación atómicamente. UI observa streams de Drift; muestra únicamente datos confirmados por SQLite.
-4. Cerrar/terminar proceso: sólo se pierde el texto aún no enviado del formulario. Sesión, ejercicios y series confirmados sobreviven. En inicio aparece «Continuar entrenamiento».
-5. Finalizar: rechazar sesiones sin series, poner estado `completed`, fijar timestamp y escribir operación. La misma sesión aparece en historial; repetir finalizar devuelve la sesión sin una segunda operación.
-6. Reabrir: lista y detalle se reconstruyen desde SQLite. No hay petición remota ni necesidad de cuenta.
+1. Start: validate the title, generate a UUID, save session and operation in SQLite. Navigation to logging happens after the commit.
+2. Add exercise: persist a snapshot with UUID and order inside a transaction.
+3. Add/delete set: validate reps/load, update the aggregate and write the operation atomically. The UI observes Drift streams; it only shows data confirmed by SQLite.
+4. Close/kill the process: only the form text not yet submitted is lost. Confirmed session, exercises and sets survive. «Continuar entrenamiento» appears on the home screen.
+5. Finish: reject sessions without sets, set status `completed`, set the timestamp and write the operation. The same session appears in history; finishing again returns the session without a second operation.
+6. Reopen: list and detail are rebuilt from SQLite. No remote request and no account needed.
 
-No se usan preferencias ni estado de widgets como almacenamiento de series. El orden no depende sólo de timestamps: posiciones y UUID desempatan. En operaciones locales `updated_at_ms` nunca retrocede aunque cambie la hora del sistema; `revision` establece el orden, no el reloj.
+Preferences and widget state are not used as set storage. Ordering doesn't depend only on timestamps: positions and UUIDs break ties. In local operations `updated_at_ms` never goes backwards even if the system clock changes; `revision` determines order, not the clock.
 
-## Reloj y sincronización
+## Watch and sync
 
-Room registra primero y en la misma transacción crea la operación. El reloj conserva sesiones y series pendientes mientras está desconectado. Health Services es una fuente opcional de métricas; la captura manual de series no depende de sensores ni permisos de salud. Consultar capacidades en runtime; no prometer medidas ausentes en Galaxy Watch 6.
+Room records first and creates the operation in the same transaction. The watch keeps pending sessions and sets while disconnected. Health Services is an optional metrics source; manual set logging doesn't depend on sensors or health permissions. Query capabilities at runtime; don't promise measurements the Galaxy Watch 6 lacks.
 
-El teléfono acepta operaciones idempotentes, genera revisiones canónicas y confirma sólo después del commit. Divergencias concurrentes producen un conflicto explícito; no se usa last-write-wins por timestamp. Ver [contrato y recuperación](sync-protocol.md).
+The phone accepts idempotent operations, generates canonical revisions and acknowledges only after the commit. Concurrent divergence produces an explicit conflict; timestamp-based last-write-wins is not used. See [contract and recovery](sync-protocol.md).
 
 ## Health Connect
 
-Implementado: importación manual y paginada por período/categorías, solo Samsung Health, con staging/transacción, UUID estables, actualizaciones idempotentes, conflictos explícitos, permiso histórico opcional, historial y gráficas. Ver [alcance y límites](samsung-health.md). Las bajas de la fuente conservan las copias locales; no se solicita lectura de fondo. Los párrafos siguientes describen la evolución prevista hacia reconciliación automática con cursores de cambios.
+Implemented: manual, paginated import by period/categories, Samsung Health only, with staging/transaction, stable UUIDs, idempotent updates, explicit conflicts, optional history permission, history and charts. See [scope and limits](samsung-health.md). Deletions at the source keep local copies; background reads are not requested. The following paragraphs describe the planned evolution towards automatic reconciliation with change cursors.
 
-Puente Kotlin comprueba disponibilidad y solicita permisos sólo para tipos seleccionados. Importación paginada de intervalos, persistencia transaccional y cursor de cambios; reimportar no duplica registros. Procesar actualizaciones y eliminaciones de la fuente; si expira un cursor, ejecutar reconciliación paginada. Guardar procedencia para evitar sumar dos veces sesiones manuales y registros importados equivalentes. Los permisos para lectura histórica o de fondo se solicitan por separado sólo cuando la función realmente los necesite. Permisos denegados no bloquean entrenamientos.
+The Kotlin bridge checks availability and requests permissions only for the selected types. Paginated import of intervals, transactional persistence and a change cursor; reimporting doesn't duplicate records. Process source updates and deletions; if a cursor expires, run a paginated reconciliation. Store provenance to avoid double-counting manual sessions and equivalent imported records. Permissions for history or background reads are requested separately and only when a feature actually needs them. Denied permissions don't block workouts.
 
-La presencia de Samsung Health no garantiza que toda métrica del reloj llegue a Health Connect. Mostrar sólo datos compatibles disponibles y su origen. El primer APK no tenía esos permisos; Ritmo 0.3.0 declara lectura de las siete categorías implementadas e histórico opcional.
+Having Samsung Health doesn't guarantee that every watch metric reaches Health Connect. Show only compatible available data and its origin. The first APK didn't have those permissions; Ritmo 0.3.0 declares read access to the seven implemented categories and optional history.
 
-## IA, privacidad y respaldo
+## AI, privacy and backup
 
-Ver [contratos y flujos de IA y respaldo](backup-and-ai.md). AIContextExporter calcula sobre registros SQLite, exporta JSON/Markdown y permite revisar/editar antes de compartir. Android Sharesheet ofrece destinos compatibles; el usuario elige. No se asumen URL para precargar ChatGPT/Claude, OAuth no autorizado ni disponibilidad de una app receptora. Sin APIs OpenAI/Anthropic en MVP.
+See [AI and backup contracts and flows](backup-and-ai.md). AIContextExporter computes over SQLite records, exports JSON/Markdown and allows reviewing/editing before sharing. Android Sharesheet offers compatible targets; the user chooses. No URLs are assumed for prefilling ChatGPT/Claude, no unauthorized OAuth and no availability of a receiving app. No OpenAI/Anthropic APIs in the MVP.
 
-SQLite está en almacenamiento privado; MVP sin telemetría ni red. La copia automática Android se desactiva: no se delega silenciosamente a una nube. Respaldos explícitos mediante Storage Access Framework; cifrado opcional y ubicación elegida por usuario en una etapa futura. SHA-256 detecta corrupción; no equivale a cifrado ni prueba de autenticidad.
+SQLite lives in private storage; the MVP has no telemetry and no network. Android auto-backup is disabled: nothing is silently delegated to a cloud. Explicit backups through the Storage Access Framework; optional encryption and a user-chosen location in a future stage. SHA-256 detects corruption; it is not encryption nor proof of authenticity.
 
-## Secuencia del MVP y criterios de salida
+## MVP sequence and exit criteria
 
-1. **Entrega actual:** registrar sesión/ejercicios/series/cargas, persistencia offline, recuperación y historial. Flutter compilable, migración y pruebas.
-2. Rutinas reutilizables y edición del catálogo; no cambiar snapshots históricos.
-3. App Kotlin/Compose Wear OS + Room: iniciar, registrar y reanudar desconectado.
-4. Sync: contrato común, inbox/outbox, ACK, duplicados, cortes y conflictos. Pruebas en teléfono/reloj con desconexión y reinicio de ambos.
-5. Estadísticas/progresión por ejercicio y grupos musculares con definición explícita del cómputo de series.
-6. Health Connect: importación autorizada y reconciliación idempotente.
-7. Registro manual de alimentación, macros, peso y medidas.
-8. AIContextExporter + «Consultar con IA», formatos y Sharesheet, sin llamadas remotas.
-9. Respaldo/restauración JSON versionado de todos los módulos implementados; integridad, migración y restauración atómica. Cifrado y proveedor de ubicación posterior sin backend.
+1. **Current delivery:** record session/exercises/sets/loads, offline persistence, recovery and history. Buildable Flutter, migration and tests.
+2. Reusable routines and catalog editing; don't change historical snapshots.
+3. Kotlin/Compose Wear OS + Room app: start, record and resume while disconnected.
+4. Sync: shared contract, inbox/outbox, ACK, duplicates, interruptions and conflicts. Tests on phone/watch with disconnection and restart of both.
+5. Statistics/progression per exercise and muscle group with an explicit definition of how sets are counted.
+6. Health Connect: authorized import and idempotent reconciliation.
+7. Manual logging of nutrition, macros, weight and measurements.
+8. AIContextExporter + «Consultar con IA», formats and Sharesheet, with no remote calls.
+9. Versioned JSON backup/restore of all implemented modules; integrity, migration and atomic restore. Encryption and a location provider later, without a backend.
 
-No lanzar el MVP completo hasta superar el round-trip de respaldo/restauración y las pruebas de sincronización; el APK del incremento 1 es una entrega de desarrollo. La prioridad del reloj precede al resto de integraciones después de completar el registro básico del teléfono.
+Don't launch the full MVP until the backup/restore round-trip and the sync tests pass; the increment 1 APK is a development delivery. Watch priority comes before the other integrations once basic phone logging is complete.
 
-## Referencias primarias consultadas
+## Primary references consulted
 
-- [Drift: configuración](https://drift.simonbinder.eu/setup/), [base nativa](https://drift.simonbinder.eu/platforms/vm/) y [migraciones](https://drift.simonbinder.eu/migrations/).
-- [Riverpod: consumers](https://riverpod.dev/docs/concepts2/consumers) y [GoRouter](https://pub.dev/packages/go_router).
-- [Wear OS: tipos de clientes](https://developer.android.com/training/wearables/data/client-types) y [Data Layer](https://developer.android.com/training/wearables/data/overview).
-- [Health Services](https://developer.android.com/health-and-fitness/health-services), [disponibilidad de Health Connect](https://developer.android.com/health-and-fitness/health-connect/availability) y [lectura](https://developer.android.com/health-and-fitness/health-connect/read-data).
-- [Android Sharesheet y ACTION_SEND](https://developer.android.com/training/sharing/send).
-- [Android: reglas de backup y transferencia](https://developer.android.com/identity/data/autobackup).
+- [Drift: setup](https://drift.simonbinder.eu/setup/), [native database](https://drift.simonbinder.eu/platforms/vm/) and [migrations](https://drift.simonbinder.eu/migrations/).
+- [Riverpod: consumers](https://riverpod.dev/docs/concepts2/consumers) and [GoRouter](https://pub.dev/packages/go_router).
+- [Wear OS: client types](https://developer.android.com/training/wearables/data/client-types) and [Data Layer](https://developer.android.com/training/wearables/data/overview).
+- [Health Services](https://developer.android.com/health-and-fitness/health-services), [Health Connect availability](https://developer.android.com/health-and-fitness/health-connect/availability) and [reading data](https://developer.android.com/health-and-fitness/health-connect/read-data).
+- [Android Sharesheet and ACTION_SEND](https://developer.android.com/training/sharing/send).
+- [Android: backup and transfer rules](https://developer.android.com/identity/data/autobackup).
 
-Incremento actual: SQLite 9/Room 2, interfaz guiada en ambos dispositivos, registros diarios offline y transferencia explícita del control con un solo escritor. [Interfaz aprobada](approved-interface.md) y [contratos implementados](watch-training.md).
+Current increment: SQLite 9/Room 2, guided interface on both devices, offline daily records and explicit control handoff with a single writer. [Approved interface](approved-interface.md) and [implemented contracts](watch-training.md).

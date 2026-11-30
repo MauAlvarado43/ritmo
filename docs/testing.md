@@ -1,4 +1,4 @@
-# Validación de Ritmo
+# Ritmo validation
 
 ```sh
 flutter pub get
@@ -9,69 +9,69 @@ flutter build apk --debug
 flutter build apk --release --target-platform android-arm64
 ```
 
-## Pruebas automatizadas
+## Automated tests
 
-| Archivo | Qué verifica |
+| File | What it verifies |
 | --- | --- |
-| `test/weight_test.dart` | conversión kg/gramos exacta, coma decimal y límites, rechazo de NaN/infinito/negativos |
-| `test/activity_test.dart` | lb y defaults por grupo/ejercicio, cronómetro, descarte, filtros GPS, checkpoints, menús/comidas, agregados/gráficas, pulso idempotente con integridad, exclusión de muestras simuladas/fuera de período y migración v2 → v5 |
-| `test/daily_widget_test.dart` | comidas desde formularios, actualización de gráficas, calendario por fecha y sugerencia real de reps/lb en UI |
-| `test/health_test.dart` | migración 3 → 5, identidad, staging/recuperación, origen, idempotencia, actualizaciones/conflictos, permisos parciales, páginas repetidas, fechas de muestras y cálculos |
-| `test/health_widget_test.dart` | entrada desde Progreso, importación, gráfica de peso y reimportación sin duplicados |
-| `test/workout_repository_test.dart` | flujo de sesión, volúmenes sin duplicación por joins, UUID reintentado, colisiones, validación, rollback con fallo de diario, una sesión activa, eliminación, reloj del sistema atrasado, FK/CHECK y reapertura de archivo SQLite real |
-| `test/migration_test.dart` | fixture SQL v1 → v5, preservación de IDs/fechas/estado/unidades/identidad, snapshots de sesiones previas, integridad, equivalencia estructural con creación nueva y rechazo de versiones futuras sin reset |
-| `test/personal_data_test.dart` | persistencia de perfil/medidas/sueño en archivo, correcciones por fecha, validación, orígenes separados, intervalos solapados, múltiples grupos y migración 4 → 5 |
-| `test/personal_widget_test.dart` | perfil y preferencias reales, pesaje/cintura en una fecha anterior con gráfica, sueño manual y selección de varios grupos |
-| `test/widget_test.dart` | recorrido UI completo y detalle del historial, reanudación de captura existente, pantalla de 320 × 640 con texto al 200% |
-| `integration_test/workout_flow_test.dart` | perfil, medidas por fecha, sueño, sesión con múltiples grupos y reapertura SQLite; entrenamiento/historial sobre Android y SQLite en archivo con cierre/reapertura; carrera manual, comida y gráficas; con `--gps`, play/pausa y persistencia usando posiciones nativas del emulador; disponibilidad Health Connect y control de permisos nativo |
+| `test/weight_test.dart` | exact kg/gram conversion, decimal comma and bounds, rejection of NaN/infinity/negatives |
+| `test/activity_test.dart` | lb and defaults per group/exercise, stopwatch, discard, GPS filters, checkpoints, menus/meals, aggregates/charts, idempotent heart rate with integrity, exclusion of simulated/out-of-period samples and v2 → v5 migration |
+| `test/daily_widget_test.dart` | meals from forms, chart updates, calendar by date and real reps/lb suggestion in the UI |
+| `test/health_test.dart` | 3 → 5 migration, identity, staging/recovery, origin, idempotency, updates/conflicts, partial permissions, repeated pages, sample dates and calculations |
+| `test/health_widget_test.dart` | entry from Progreso, import, weight chart and reimport without duplicates |
+| `test/workout_repository_test.dart` | session flow, volumes without join duplication, retried UUID, collisions, validation, rollback on journal failure, a single active session, deletion, system clock set back, FK/CHECK and reopening a real SQLite file |
+| `test/migration_test.dart` | SQL fixture v1 → v5, preservation of IDs/dates/status/units/identity, snapshots of previous sessions, integrity, structural equivalence with a fresh database and rejection of future versions without reset |
+| `test/personal_data_test.dart` | file persistence of profile/measurements/sleep, corrections by date, validation, separate origins, overlapping intervals, multiple groups and 4 → 5 migration |
+| `test/personal_widget_test.dart` | real profile and preferences, weigh-in/waist on an earlier date with chart, manual sleep and multi-group selection |
+| `test/widget_test.dart` | full UI walkthrough and history detail, resuming an existing capture, 320 × 640 screen with 200% text |
+| `integration_test/workout_flow_test.dart` | profile, measurements by date, sleep, multi-group session and SQLite reopen; workout/history on Android with file-backed SQLite and close/reopen; manual run, meal and charts; with `--gps`, play/pause and persistence using the emulator's native positions; Health Connect availability and native permission control |
 
-Las pruebas de repositorio usan SQLite nativo real, no mocks del repositorio. El test que fuerza un trigger fallido prueba que no se guarda una serie si falla su operación pendiente. Las pruebas de widget sustituyen sólo la ubicación de la base por SQLite en memoria; mantienen Riverpod, GoRouter, formularios y el repositorio reales.
+Repository tests use real native SQLite, not repository mocks. The test that forces a failing trigger proves that a set is not saved if its pending operation fails. Widget tests only replace the database location with in-memory SQLite; they keep the real Riverpod, GoRouter, forms and repository.
 
-El estado de ejecución y los límites de la entrega se registran en [verification.md](verification.md). Para hardware, ver [Galaxy S24 Ultra](run-on-galaxy.md) y [Watch 6](watch-pulse.md). No se ha probado la medición física de Watch en esta sesión por petición del usuario. La sincronización de entrenamientos y sus conflictos/ACK tienen pruebas locales. AIContextExporter y respaldo completo siguen en incrementos propios. Health Connect ya tiene pruebas de importación local; Samsung/Health Connect con datos reales permanece para el teléfono.
+Run status and delivery limits are recorded in [verification.md](verification.md). For hardware, see [Galaxy S24 Ultra](run-on-galaxy.md) and [Watch 6](watch-pulse.md). Physical Watch measurement has not been tested in this session, as the user requested. Workout sync and its conflicts/ACKs have local tests. AIContextExporter and full backup remain in their own increments. Health Connect already has local import tests; Samsung/Health Connect with real data remains for the phone.
 
-## Evolucionar el esquema
+## Evolving the schema
 
-1. Modificar tablas Drift, incrementar `schemaVersion` y agregar una ruta explícita en `MigrationStrategy`.
-2. Conservar un fixture de cada versión anterior y datos que ejerciten FK, sesiones activas/completadas y unidades.
-3. Probar cada ruta hasta la versión nueva sin pérdida de datos, y comparar con una base creada desde cero.
-4. Regenerar `app_database.g.dart`; revisar y versionar ese archivo y el lockfile.
-5. No borrar SQLite ni recrear tablas como sustituto de una migración. Rechazar versiones futuras/antiguas no soportadas, sin reset silencioso.
+1. Modify the Drift tables, increment `schemaVersion` and add an explicit path in `MigrationStrategy`.
+2. Keep a fixture of each previous version with data that exercises FKs, active/completed sessions and units.
+3. Test each path up to the new version without data loss, and compare with a database created from scratch.
+4. Regenerate `app_database.g.dart`; review and commit that file and the lockfile.
+5. Don't delete SQLite or recreate tables as a substitute for a migration. Reject unsupported future/old versions, without a silent reset.
 
-| Nuevas pruebas | Alcance |
+| New tests | Scope |
 | --- | --- |
-| `test/effortless_data_test.dart` | snapshots e identidad de rutinas; historial sin series previstas; kcal y macros enteros por porción; reutilización de menús; horas antiguas desconocidas; agua editable; intervalos de pulso y recepción tardía; Sueño sin pedir permisos; migración 5 → 7 |
-| `test/effortless_widget_test.dart` y `test/effortless_flow.dart` | creación de rutina, segundo ejercicio primero, contador rápido, banco de alimentos, porciones, menú reutilizado y hora editable; mismo recorrido compartido con la integración Android |
+| `test/effortless_data_test.dart` | routine snapshots and identity; history without planned sets; integer kcal and macros per portion; menu reuse; unknown old times; editable water; heart-rate intervals and late reception; Sleep without requesting permissions; 5 → 7 migration |
+| `test/effortless_widget_test.dart` and `test/effortless_flow.dart` | routine creation, second exercise first, quick counter, food bank, portions, reused menu and editable time; the same walkthrough shared with the Android integration |
 
-## Regresión del teclado (0.5.1)
+## Keyboard regression (0.5.1)
 
-`test/form_keyboard_test.dart` abre formularios de ejercicio, comida y rutina en una pantalla de 390 × 844 puntos. Simula teclados de 300/360 puntos y verifica espacio útil, campo enfocado visible, botones encima del teclado y recuperación de altura al cerrarlo. Estas pruebas fallaban con el formulario anterior: el área de edición se reducía a 28–84 puntos.
+`test/form_keyboard_test.dart` opens the exercise, meal and routine forms on a 390 × 844 point screen. It simulates 300/360 point keyboards and verifies usable space, the focused field being visible, buttons above the keyboard and height recovery when it closes. These tests failed with the previous form: the editing area shrank to 28–84 points.
 
-`integration_test/form_keyboard_test.dart` repite la escritura en Android con el teclado del sistema, incluyendo descripción multilínea y nombre de ejercicio dentro de una rutina. Exige insets distintos de cero para no pasar sin haber abierto realmente el teclado:
+`integration_test/form_keyboard_test.dart` repeats the typing on Android with the system keyboard, including a multi-line description and an exercise name inside a routine. It requires non-zero insets so it can't pass without actually opening the keyboard:
 
 ```sh
 flutter test integration_test/form_keyboard_test.dart -d emulator-5554 --no-uninstall
 ```
 
-## Reutilización, borrado y avisos (0.6.0)
+## Reuse, deletion and reminders (0.6.0)
 
-`test/reuse_delete_data_test.dart` comprueba sesiones independientes, conflictos activos, sustitución exclusivamente de sesiones sin series, bajas idempotentes, diario íntegro, filtros de estadísticas/últimas cargas, lecturas tardías del Watch y cancelación del GPS. La fixture SQLite 6 prueba conservación y reapertura tras migrar a 7.
+`test/reuse_delete_data_test.dart` checks independent sessions, active conflicts, replacement of sessions without sets only, idempotent deletions, an intact journal, statistics/last-load filters, late Watch readings and GPS cancellation. The SQLite 6 fixture tests preservation and reopening after migrating to 7.
 
-`test/reuse_delete_widget_test.dart` y `integration_test/reuse_delete_test.dart` comparten el recorrido Nuevo entrenamiento → rutina → serie → finalizar → reutilizar → eliminar activo/finalizado/carrera, incluidos cancelación y exclusión del agua de Salud. Usan bases separadas y un planificador de avisos sustituido en pruebas de datos; no cancelan los avisos personales del sistema.
+`test/reuse_delete_widget_test.dart` and `integration_test/reuse_delete_test.dart` share the walkthrough Nuevo entrenamiento → routine → set → finish → reuse → delete active/finished/run, including cancellation and excluding water from Health. They use separate databases and a substituted reminder scheduler in data tests; they don't cancel the system's personal reminders.
 
-`test/reminders_test.dart` y `test/reminders_widget_test.dart` cubren horas válidas, activación, permiso rechazado, ausencia de solicitud automática, guardado, reintentos y el aviso de prueba. `bin/check-android.sh` ejecuta seis casos Kotlin de hora local, cambio de año, DST, zona y reprogramación. La aceptación nativa interactiva se describe en [local-reminders.md](local-reminders.md).
+`test/reminders_test.dart` and `test/reminders_widget_test.dart` cover valid times, enabling, denied permission, no automatic request, saving, retries and the test reminder. `bin/check-android.sh` runs six Kotlin cases for local time, year change, DST, zone and rescheduling. Interactive native acceptance is described in [local-reminders.md](local-reminders.md).
 
-Para el recorrido de reutilización/borrado en un emulador:
+For the reuse/deletion walkthrough on an emulator:
 
 ```sh
 flutter test integration_test/reuse_delete_test.dart -d emulator-5554 --no-uninstall
 ```
 
-La suite Android incluye `personal_flow_test.dart`, `workout_flow_test.dart`, `reuse_delete_test.dart` y `form_keyboard_test.dart`. `test_support.dart` espera a que el teclado nativo deje una geometría estable y un botón que pueda recibir el toque antes de guardar medidas/sueño. Cada suite se instala con `--no-uninstall`.
+The Android suite includes `personal_flow_test.dart`, `workout_flow_test.dart`, `reuse_delete_test.dart` and `form_keyboard_test.dart`. `test_support.dart` waits for the native keyboard to leave a stable geometry and for a button that can receive the tap before saving measurements/sleep. Each suite is installed with `--no-uninstall`.
 
-## Entrenamiento del reloj (0.7)
+## Watch training (0.7)
 
-`bin/check-android.sh` incluye las transiciones del cronómetro y series de Wear. `bin/test-watch.sh emulator-5556` requiere un emulador Wear explícito: comprueba Room y prepara una rutina de ejemplo ahí. No se ejecuta contra un reloj personal. `test/wear_contract_test.dart` importa una sesión Kotlin real del emulador en SQLite de prueba; `test/wear_coordinator_test.dart` comprueba reconexión y pérdida de confirmación sin botones manuales. Las pruebas UI del teléfono usan un `FakeWatchBridge` para evitar envíos de sus fixtures a un reloj emparejado.
+`bin/check-android.sh` includes the Wear stopwatch and set transitions. `bin/test-watch.sh emulator-5556` requires an explicit Wear emulator: it checks Room and seeds a sample routine there. It never runs against a personal watch. `test/wear_contract_test.dart` imports a real Kotlin session from the emulator into a test SQLite database; `test/wear_coordinator_test.dart` checks reconnection and lost confirmation without manual buttons. Phone UI tests use a `FakeWatchBridge` to avoid sending their fixtures to a paired watch.
 
-## Diseño aprobado 0.8.0
+## Approved design 0.8.0
 
-`approved_training_data_test.dart` cubre estados guiados, guardar dos veces, score limitado, diarios idempotentes, transferencias de control de entrenamiento/carrera y migración SQLite 8 → 9. `sleep_phases_test.dart` comprueba fases, duplicados, conflictos, huecos, intervalos y exclusión de tiempo despierto. Los recorridos de UI e integración se actualizaron al selector/serie/descanso, regreso a Inicio, edición de rutinas y Comidas/Menús/Agua.
+`approved_training_data_test.dart` covers guided states, double save, capped score, idempotent journals, workout/run control handoffs and the SQLite 8 → 9 migration. `sleep_phases_test.dart` checks stages, duplicates, conflicts, gaps, intervals and exclusion of awake time. The UI and integration walkthroughs were updated to the picker/set/rest flow, returning to Inicio, routine editing and Comidas/Menús/Agua.

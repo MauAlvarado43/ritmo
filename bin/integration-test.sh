@@ -2,13 +2,13 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 if [[ "${1:-}" == --help ]]; then
-  printf '%s\n' 'Uso: bin/integration-test.sh [ID_DISPOSITIVO] [--gps] — flujos Android/SQLite, reutilización/borrado y teclado real. --gps requiere ubicación precisa concedida y movimiento GPS; en emulador usa bin/gps-demo.sh.'
+  printf '%s\n' 'Usage: bin/integration-test.sh [DEVICE_ID] [--gps] — Android/SQLite flows, reuse/deletion and real keyboard. --gps requires granted precise location and GPS movement; on an emulator use bin/gps-demo.sh.'
   exit 0
 fi
-[[ $# -le 2 ]] || fitness_fail 'Uso: bin/integration-test.sh [ID_DISPOSITIVO] [--gps]'
+[[ $# -le 2 ]] || fitness_fail 'Usage: bin/integration-test.sh [DEVICE_ID] [--gps]'
 fitness_gps_args=()
 if [[ $# -eq 2 ]]; then
-  [[ "$2" == --gps ]] || fitness_fail 'La segunda opción disponible es --gps.'
+  [[ "$2" == --gps ]] || fitness_fail 'The only supported second option is --gps.'
   fitness_gps_args+=(--dart-define=GPS_TEST=true)
 fi
 fitness_flutter

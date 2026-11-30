@@ -2,10 +2,10 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 if [[ "${1:-}" == --help ]]; then
-  printf '%s\n' 'Uso: bin/check.sh — verifica formato, análisis estático y pruebas locales.'
+  printf '%s\n' 'Usage: bin/check.sh — checks formatting, static analysis and local tests.'
   exit 0
 fi
-[[ $# -eq 0 ]] || fitness_fail 'Uso: bin/check.sh'
+[[ $# -eq 0 ]] || fitness_fail 'Usage: bin/check.sh'
 fitness_flutter
 fitness_lock
 dart format --output=none --set-exit-if-changed lib test integration_test

@@ -1,14 +1,14 @@
-> Implementación actual de sesiones del reloj: [protocolo 2](watch-training.md). Este documento conserva el diseño futuro de operaciones generales; no todas sus entidades se sincronizan todavía.
+> Current implementation of watch sessions: [protocol 2](watch-training.md). This document keeps the future design for general operations; not all of its entities are synced yet.
 
-# Contrato teléfono ↔ reloj (diseño, aún sin transporte)
+# Phone ↔ watch contract (design, no transport yet)
 
-## Autoridad e identidad
+## Authority and identity
 
-El teléfono mantiene las revisiones canónicas. Cada instalación tiene un UUID persistente `deviceId`, distinto del node ID de Data Layer. Misma applicationId y certificados de firma compatibles en APK teléfono/reloj son requisitos de Data Layer. Detectar disponibilidad y pairing antes de transportar. Sin conexión, Room sigue siendo capaz de registrar y consultar sesiones/series.
+The phone holds the canonical revisions. Each installation has a persistent UUID `deviceId`, distinct from the Data Layer node ID. The same applicationId and compatible signing certificates on the phone/watch APKs are Data Layer requirements. Detect availability and pairing before transporting. Without a connection, Room can still record and query sessions/sets.
 
-`protocolVersion = 1`, `schemaVersion` independiente, UUID v4 para entidades, operaciones y transferencias. UTF-8 JSON, timestamps Unix UTC ms, enteros para unidades escaladas. Desconocer una versión produce `unsupported_version`, sin borrar la cola. El cliente viejo queda en lectura para agregados de versión no soportada. Validar tamaño, tipos, límites, IDs, FK y dispositivo emisor vinculado antes de aplicar. Data Layer es transporte; no es una base de datos ni una confirmación de commit.
+`protocolVersion = 1`, independent `schemaVersion`, UUID v4 for entities, operations and transfers. UTF-8 JSON, Unix UTC ms timestamps, integers for scaled units. An unknown version produces `unsupported_version` without clearing the queue. The old client stays read-only for aggregates of an unsupported version. Validate size, types, bounds, IDs, FKs and the linked sending device before applying. The Data Layer is transport; it's neither a database nor a commit confirmation.
 
-## Sobre de operación
+## Operation envelope
 
 ```json
 {
@@ -21,7 +21,7 @@ El teléfono mantiene las revisiones canónicas. Cada instalación tiene un UUID
   "baseRevision": 7,
   "deviceSequence": 19,
   "occurredAtMs": 1791820800000,
-  "payloadSha256": "hex SHA-256 de los bytes UTF-8 exactos del payload",
+  "payloadSha256": "hex SHA-256 of the exact UTF-8 bytes of the payload",
   "payload": {
     "session": {},
     "exercises": [],
@@ -30,40 +30,40 @@ El teléfono mantiene las revisiones canónicas. Cada instalación tiene un UUID
 }
 ```
 
-UUID es una representación canónica minúscula. `baseRevision` es la última revisión **canónica conocida** por el reloj, no una revisión provisional local. `deviceSequence` y operationId nunca cambian al reintentar. Sólo una operación por agregado puede estar en vuelo. Si se generaron muchas modificaciones offline, coalescer las operaciones no enviadas en un snapshot de la última versión, preservando el diario local. Nunca cambiar el payload de una operationId ya publicada. Una vez recibido ACK, rebasar las modificaciones aún no enviadas sobre la nueva revisión canónica y asignar una nueva operationId. No reusar una revisión local como autoridad remota.
+UUIDs use the canonical lowercase representation. `baseRevision` is the last **canonical revision known** to the watch, not a provisional local revision. `deviceSequence` and operationId never change on retry. Only one operation per aggregate can be in flight. If many modifications were made offline, coalesce the unsent operations into a snapshot of the latest version, preserving the local journal. Never change the payload of an already published operationId. Once the ACK is received, rebase the not-yet-sent modifications on the new canonical revision and assign a new operationId. Don't reuse a local revision as the remote authority.
 
-El diario actual del teléfono incluye `localRevision`, `baseLocalRevision` y `kind=local.session.snapshot`. No es directamente el wire protocol: el futuro motor lo convertirá y distinguirá revisión local/canónica. No transportar una base local del reloj como si fuera canónica. Los snapshots contienen IDs estables de todas las series; omitir una serie en un snapshot aceptado representa su eliminación respecto a la base conocida. Guardar la base para detectar esa diferencia y producir tombstones.
+The phone's current journal includes `localRevision`, `baseLocalRevision` and `kind=local.session.snapshot`. It isn't the wire protocol directly: the future engine will convert it and distinguish local/canonical revisions. Don't transport a watch local base as if it were canonical. Snapshots contain stable IDs for all sets; omitting a set in an accepted snapshot represents its deletion relative to the known base. Store the base to detect that difference and produce tombstones.
 
-## Aplicación y ACK
+## Application and ACK
 
-1. Room confirma registro + outbox en una transacción antes de mostrar «guardado».
-2. Reconexion/capability anuncia UUID y versión. Emisor recupera outbox e intercambia último cursor canónico aplicado. Bluetooth/node ID no determina propiedad de registros.
-3. Receptor valida bytes/hash, sobre y agregado. Busca `operationId` en inbox. Mismo ID + mismo hash devuelve el resultado durable anterior; mismo ID + diferente hash se rechaza como colisión/corrupción.
-4. En una transacción del teléfono: insertar recibo inbox, aplicar agregado sólo si baseRevision coincide, incrementar revisión canónica y cursor de cambios; o guardar el conflicto. Commit primero, ACK después.
-5. ACK: `{protocolVersion, operationId, result: applied|duplicate|conflict|rejected, canonicalRevision, changeCursor, payloadSha256, conflictId?, reason?}`. `duplicate` incluye el resultado original, incluso si fue conflicto/rechazo. ACK de transporte no equivale a ACK de aplicación.
-6. Emisor marca ACK en Room dentro de transacción. Sólo purga operaciones tras aplicar snapshot canónico y retención; un `conflict` no se marca como aplicado. Rejected guarda motivo y conserva datos para corrección. Si ACK se pierde, reenviar la misma operación y recuperar el mismo resultado.
-7. Teléfono publica snapshots/cambios canónicos desde cursor. Reloj confirma su aplicación durable. Persistir cursores por pareja y por generación de la base, no sólo memoria. Retener tombstones hasta confirmación de todos los dispositivos activos.
+1. Room commits record + outbox in one transaction before showing «guardado».
+2. Reconnection/capability announces UUID and version. The sender retrieves the outbox and exchanges the last applied canonical cursor. Bluetooth/node ID doesn't determine record ownership.
+3. The receiver validates bytes/hash, envelope and aggregate. It looks up `operationId` in the inbox. Same ID + same hash returns the previous durable result; same ID + different hash is rejected as a collision/corruption.
+4. In a phone transaction: insert the inbox receipt, apply the aggregate only if baseRevision matches, increment the canonical revision and change cursor; or store the conflict. Commit first, ACK afterwards.
+5. ACK: `{protocolVersion, operationId, result: applied|duplicate|conflict|rejected, canonicalRevision, changeCursor, payloadSha256, conflictId?, reason?}`. `duplicate` includes the original result, even if it was a conflict/rejection. A transport ACK is not an application ACK.
+6. The sender marks the ACK in Room within a transaction. It only purges operations after applying the canonical snapshot and retention; a `conflict` is not marked as applied. Rejected stores the reason and keeps the data for correction. If the ACK is lost, resend the same operation and get the same result.
+7. The phone publishes canonical snapshots/changes from the cursor. The watch confirms their durable application. Persist cursors per pair and per database generation, not just in memory. Retain tombstones until all active devices confirm.
 
-## Conflictos explícitos
+## Explicit conflicts
 
-- Una nueva sesión UUID desconocida puede aceptarse con base 0. Sus ejercicios y series deben pertenecer al agregado; ningún UUID puede estar asociado a otra sesión.
-- Si `baseRevision != canonicalRevision`, conservar ambas versiones y la base en `sync_conflicts`; no reemplazar silenciosamente datos. Dos sesiones activas entre dispositivos también requieren decidir cuál continuar; guardar ambas capturas sin pérdida.
-- UI teléfono ofrece conservar teléfono, conservar reloj o resolver por ejercicios/series. Mostrar diferencias de carga, repeticiones, eliminaciones, timestamps y origen. Por UUID se puede proponer unir adiciones independientes, pero el usuario revisa la resolución. Los timestamps son informativos; cambios de hora no eligen ganadores.
-- Resolver crea nueva operación canónica referenciando conflictId y las revisiones candidatas. Comprobar nuevamente la revisión para impedir resolver sobre una versión desactualizada. Publicar resolución y ACK a ambos dispositivos. Capturas originales se conservan en auditoría.
-- Finalización contra cambios tardíos del reloj, borrado contra edición y dos actualizaciones de la misma serie siempre pasan por conflicto. Cancelar/borrar usa tombstone versionado, nunca hace desaparecer capturas sin resolución.
+- A new unknown session UUID can be accepted with base 0. Its exercises and sets must belong to the aggregate; no UUID may be associated with another session.
+- If `baseRevision != canonicalRevision`, keep both versions and the base in `sync_conflicts`; never silently replace data. Two active sessions across devices also require deciding which one to continue; store both captures without loss.
+- The phone UI offers keeping the phone's, keeping the watch's or resolving per exercise/set. Show differences in load, reps, deletions, timestamps and origin. Merging independent additions can be proposed by UUID, but the user reviews the resolution. Timestamps are informational; clock changes don't pick winners.
+- Resolving creates a new canonical operation referencing the conflictId and candidate revisions. Check the revision again to prevent resolving on top of an outdated version. Publish the resolution and ACK to both devices. Original captures are kept for audit.
+- Finishing vs. late watch changes, deletion vs. edit and two updates to the same set always go through a conflict. Cancel/delete uses a versioned tombstone and never makes captures disappear without resolution.
 
-## Transporte, cortes y recuperación
+## Transport, interruptions and recovery
 
-Usar `DataClient` con paths inmutables `/fitness/v1/op/<operationId>` y `/fitness/v1/ack/<operationId>` para payloads pequeños. `MessageClient` sólo como aviso de disponibilidad: no garantiza reintento offline. Filtrar por path, peer y versión. Listener Kotlin persiste entradas en almacenamiento durable aunque Flutter no esté activo; un worker posterior las entrega al repositorio. Eliminar DataItems sólo tras ACK y recuperación durable. Enumerar pendientes al reconectar: no depender exclusivamente de callbacks.
+Use `DataClient` with immutable paths `/fitness/v1/op/<operationId>` and `/fitness/v1/ack/<operationId>` for small payloads. `MessageClient` only as an availability hint: it doesn't guarantee offline retry. Filter by path, peer and version. The Kotlin listener persists entries in durable storage even if Flutter is not active; a later worker hands them to the repository. Delete DataItems only after ACK and durable recovery. Enumerate pending items on reconnect: don't rely exclusively on callbacks.
 
-Límite de producto: chunks de 32 KiB, sobre pequeño, límite de transferencia de 10 MiB y cuota total configurable. DataItem tiene límite de payload de 100 KB según [documentación](https://developer.android.com/training/wearables/data/data-items). Para snapshots grandes, Asset o chunks con manifiesto `{transferId, operationId, chunkCount, byteLength, totalSha256, chunkHashes}`; cada chunk se identifica por `(transferId, index)` y se guarda en Room/SQLite antes del recibo. Validar límites para evitar agotar almacenamiento.
+Product limits: 32 KiB chunks, small envelope, 10 MiB transfer limit and configurable total quota. A DataItem has a 100 KB payload limit according to the [documentation](https://developer.android.com/training/wearables/data/data-items). For large snapshots, use an Asset or chunks with a manifest `{transferId, operationId, chunkCount, byteLength, totalSha256, chunkHashes}`; each chunk is identified by `(transferId, index)` and stored in Room/SQLite before the receipt. Validate limits to avoid exhausting storage.
 
-Reanudar consultando bitmap de chunks persistidos; enviar únicamente faltantes. Reordenamientos y duplicados son inocuos. Reensamblar en archivo temporal, validar length/hash completo y luego aplicar operación/inbox en transacción. No modificar entidades con una transferencia parcial. Si se usa ChannelClient, mantener el mismo esquema de checkpoint/retransmisión, pues el canal no es persistencia.
+Resume by querying the bitmap of persisted chunks; send only the missing ones. Reordering and duplicates are harmless. Reassemble into a temporary file, validate the full length/hash and then apply the operation/inbox in a transaction. Don't modify entities with a partial transfer. If ChannelClient is used, keep the same checkpoint/retransmission scheme, since the channel is not persistence.
 
-Backoff con jitter, 2 s inicial hasta 5 min; scheduler local respeta batería/conectividad y permite «Sincronizar ahora». Pausar si falta espacio, mostrar pendiente; no descartar sesiones. Un reinicio en cualquier paso lee los checkpoints. Tras reinstalar/restaurar el teléfono se usa un nuevo `databaseGenerationId`, un nuevo deviceId y un handshake de reconciliación; cursores antiguos no son válidos. Antes de resetear el reloj, subir o exportar sus capturas pendientes.
+Backoff with jitter, 2 s initially up to 5 min; the local scheduler respects battery/connectivity and allows «Sincronizar ahora». Pause if space runs out and show the pending state; never discard sessions. A restart at any step reads the checkpoints. After reinstalling/restoring the phone, a new `databaseGenerationId`, a new deviceId and a reconciliation handshake are used; old cursors are not valid. Before resetting the watch, upload or export its pending captures.
 
-## Criterios de pruebas para el incremento sync
+## Test criteria for the sync increment
 
-Duplicado idéntico y hash diferente; entrega fuera de orden; ACK perdido; corte antes/después del commit; reinicio de ambos; pérdida/reordenamiento de chunks; falta de espacio; sesión registrada días desconectado; cambio manual de hora; finalización concurrente; borrado/edición; restauración del teléfono con reloj pendiente; versión desconocida; peer inesperado; retención de tombstones. Todos deben preservar datos registrados y producir un estado observable sin doble cómputo.
+Identical duplicate and different hash; out-of-order delivery; lost ACK; interruption before/after commit; restart of both; chunk loss/reordering; out of space; session recorded while disconnected for days; manual clock change; concurrent finish; delete/edit; phone restore with a pending watch; unknown version; unexpected peer; tombstone retention. All of them must preserve recorded data and produce an observable state without double counting.
 
-Referencias: [clientes Data Layer](https://developer.android.com/training/wearables/data/client-types) y [requisitos de Data Layer](https://developer.android.com/training/wearables/data/overview).
+References: [Data Layer clients](https://developer.android.com/training/wearables/data/client-types) and [Data Layer requirements](https://developer.android.com/training/wearables/data/overview).

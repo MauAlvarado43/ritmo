@@ -1,68 +1,68 @@
-# Organización del código
+# Code organization
 
-Ritmo mantiene Flutter, Riverpod, GoRouter y Drift/SQLite. El refactor organizó las funciones existentes conservando SQLite 4. La entrega personal posterior añade perfil, medidas y sueño manual con SQLite 5 y migraciones desde las versiones 1/2/3/4. El incremento actual usa SQLite 9 y conserva rutinas, banco de alimentos, horas de comida, agua e intervalos de pulso; añade bajas de carreras y recordatorios locales con puente Kotlin. `ui/delete_record_button.dart` comparte confirmaciones; el selector e inicio de rutinas separan decisiones de UI y transacciones de repositorio.
+Ritmo keeps Flutter, Riverpod, GoRouter and Drift/SQLite. The refactor organized the existing features while keeping SQLite 4. The later personal delivery adds profile, measurements and manual sleep with SQLite 5 and migrations from versions 1/2/3/4. The current increment uses SQLite 9 and keeps routines, food bank, meal times, water and heart-rate intervals; it adds run deletion and local reminders with a Kotlin bridge. `ui/delete_record_button.dart` shares confirmations; the routine picker and routine start separate UI decisions from repository transactions.
 
-## Responsabilidades
+## Responsibilities
 
-| Carpeta | Responsabilidad |
+| Folder | Responsibility |
 | --- | --- |
-| `lib/app/` | Rutas y tema; `app.dart` compone la aplicación. |
-| `lib/application/` | Estado compartido del día seleccionado. |
-| `lib/data/` | Conexión SQLite, provider de su ciclo de vida, tablas y migraciones. |
-| `lib/domain/` | Modelos, validación, fechas y unidades; contratos de acceso a GPS y salud. No depende de Flutter, Riverpod ni plugins. |
-| `lib/features/<función>/data/` | Consultas, escrituras, transacciones, deduplicación y agregados de esa función. |
-| `lib/features/<función>/application/` | Providers, estado y coordinación de operaciones. |
-| `lib/features/<función>/presentation/` | Pantallas, flujos de diálogo y transformación de datos para mostrarlos. |
-| `lib/features/<función>/presentation/widgets/` | Formularios y componentes de esa función. Las tarjetas reciben datos y callbacks. |
-| `lib/platform/` | Implementaciones Android de los contratos y puentes Kotlin. |
-| `lib/ui/` | Componentes reutilizables, paleta, marca, navegación visual, gráficos, cronómetro y errores de UI. |
+| `lib/app/` | Routes and theme; `app.dart` composes the application. |
+| `lib/application/` | Shared selected-day state. |
+| `lib/data/` | SQLite connection, its lifecycle provider, tables and migrations. |
+| `lib/domain/` | Models, validation, dates and units; access contracts for GPS and health. Doesn't depend on Flutter, Riverpod or plugins. |
+| `lib/features/<feature>/data/` | Queries, writes, transactions, deduplication and aggregates for that feature. |
+| `lib/features/<feature>/application/` | Providers, state and operation coordination. |
+| `lib/features/<feature>/presentation/` | Screens, dialog flows and data transformation for display. |
+| `lib/features/<feature>/presentation/widgets/` | Forms and components for that feature. Cards receive data and callbacks. |
+| `lib/platform/` | Android implementations of the contracts and Kotlin bridges. |
+| `lib/ui/` | Reusable components, palette, brand, visual navigation, charts, stopwatch and UI errors. |
 
-El calendario compone registros de varios módulos y solo necesita presentación. Los tipos específicos del histórico importado, como `HealthDashboard` e `HealthImportSummary`, están en `features/health/domain/`.
+The calendar composes records from several modules and only needs presentation. Types specific to imported history, such as `HealthDashboard` and `HealthImportSummary`, live in `features/health/domain/`.
 
-## Módulos
+## Modules
 
-| Función | Persistencia | Coordinación |
+| Feature | Persistence | Coordination |
 | --- | --- | --- |
-| Entrenamientos | `WorkoutRepository` | Historial, sesión activa, ejercicios y series mediante providers. |
-| Carreras | `RunningRepository` | `RunTracker`: permisos, fixes GPS, checkpoints, pausa y recuperación. |
-| Alimentación | `NutritionRepository`, `FoodRepository` | Diario, horas, banco de alimentos, macros y snapshots de menús mediante providers. |
-| Rutinas | `RoutineRepository` | Plantillas editables, inicio transaccional y copia de objetivos a sesiones. |
-| Agua | `WaterRepository` | Registros por fecha/hora y totales reales. |
-| Pulso | `PulseRepository` | `ActivityPulse` asocia intervalos del cronómetro; `PulseSync` recibe, valida, guarda y después confirma al Watch. |
-| Estadísticas | `StatsRepository` | Período elegido e invalidación al cambiar registros. |
-| Salud | `HealthRepository` | `HealthImporter`: permisos, paginación, staging y commit de la importación. |
-| Perfil y ajustes | `SettingsRepository` | Perfil y preferencias mediante providers; valores iniciales para entrenamiento y gráficas. |
-| Peso y medidas | `BodyRepository` | Registros por fecha y lectura separada de peso importado. |
-| Sueño | `SleepRepository` | `SleepSync` revisa novedades al abrir/reanudar; intervalos manuales y copias importadas por origen/fecha. |
+| Workouts | `WorkoutRepository` | History, active session, exercises and sets through providers. |
+| Running | `RunningRepository` | `RunTracker`: permissions, GPS fixes, checkpoints, pause and recovery. |
+| Nutrition | `NutritionRepository`, `FoodRepository` | Journal, times, food bank, macros and menu snapshots through providers. |
+| Routines | `RoutineRepository` | Editable templates, transactional start and copying targets into sessions. |
+| Water | `WaterRepository` | Entries by date/time and real totals. |
+| Heart rate | `PulseRepository` | `ActivityPulse` associates stopwatch intervals; `PulseSync` receives, validates, stores and then acknowledges to the Watch. |
+| Statistics | `StatsRepository` | Chosen period and invalidation when records change. |
+| Health | `HealthRepository` | `HealthImporter`: permissions, pagination, staging and import commit. |
+| Profile and settings | `SettingsRepository` | Profile and preferences through providers; initial values for training and charts. |
+| Weight and measurements | `BodyRepository` | Entries by date and a separate read of imported weight. |
+| Sleep | `SleepRepository` | `SleepSync` checks for new data on open/resume; manual intervals and imported copies by origin/date. |
 
-El antiguo `ActivityRepository` se dividió en carreras, alimentación y pulso. Cada módulo usa el mismo `databaseProvider`, pero conserva sus operaciones en su propio repositorio. Las consultas de estadísticas y sus streams de invalidación también pertenecen al repositorio.
+The old `ActivityRepository` was split into running, nutrition and heart rate. Each module uses the same `databaseProvider` but keeps its operations in its own repository. Statistics queries and their invalidation streams also belong to the repository.
 
-`GpsSource` y `HealthSource` describen las capacidades requeridas. `PhoneGps` y `AndroidHealthSource` implementan esos contratos en `platform/`. Los providers permiten sustituirlos en pruebas. `WatchBridge` solo transporta mensajes nativos; `PulseSync` coordina la persistencia y el ACK.
+`GpsSource` and `HealthSource` describe the required capabilities. `PhoneGps` and `AndroidHealthSource` implement those contracts in `platform/`. Providers allow substituting them in tests. `WatchBridge` only transports native messages; `PulseSync` coordinates persistence and the ACK.
 
-## Recorrido de un entrenamiento
+## Walkthrough of a workout
 
-1. Inicio, Entrenar o calendario llama a `presentation/start_workout.dart`, que abre `StartWorkoutDialog` con el día seleccionado y un selector de varios grupos musculares.
-2. El diálogo entrega los valores a `WorkoutRepository` a través de su provider.
-3. El repositorio valida y persiste la sesión, sus revisiones y el diario de operaciones en una transacción SQLite.
-4. `WorkoutScreen` observa `workoutProvider`; `ExerciseCard` muestra ejercicios y series y devuelve acciones mediante callbacks.
-5. Al finalizar, los streams actualizan historial, calendario y estadísticas.
+1. Inicio, Entrenar or the calendar calls `presentation/start_workout.dart`, which opens `StartWorkoutDialog` with the selected day and a multi-muscle-group picker.
+2. The dialog hands the values to `WorkoutRepository` through its provider.
+3. The repository validates and persists the session, its revisions and the operation journal in a SQLite transaction.
+4. `WorkoutScreen` observes `workoutProvider`; `ExerciseCard` shows exercises and sets and returns actions through callbacks.
+5. On finish, the streams update history, calendar and statistics.
 
-Los formularios mantienen su validación visual y el estado de guardado. Las reglas de persistencia siguen validándose en el repositorio. `AppFailure` representa errores esperados de cualquier módulo y `ui/async_action.dart` centraliza su presentación.
+Forms keep their visual validation and saving state. Persistence rules are still validated in the repository. `AppFailure` represents expected errors from any module, and `ui/async_action.dart` centralizes how they are shown.
 
-## Base de datos y componentes
+## Database and components
 
-Las declaraciones de tablas están agrupadas en `data/tables/`. `app_database.dart` registra esas tablas y abre el archivo privado; `database_migrations.dart` contiene las transiciones e índices en la misma biblioteca Dart. SQLite 5 conserva las tablas anteriores y añade `personal_preferences`, `body_measurements` y `sleep_entries`. `app_database.g.dart` continúa generado por `bin/generate.sh`.
+Table declarations are grouped in `data/tables/`. `app_database.dart` registers those tables and opens the private file; `database_migrations.dart` contains the transitions and indexes in the same Dart library. SQLite 5 keeps the previous tables and adds `personal_preferences`, `body_measurements` and `sleep_entries`. `app_database.g.dart` is still generated by `bin/generate.sh`.
 
-`ui/design.dart` conserva una pequeña fachada de exports para paleta, marca, tarjetas y `AppFrame`. El tema vive en `app/theme.dart`. `RecordChart` recibe `ChartValue`, sin importar repositorios. El tile reutilizado por historial y calendario vive en el módulo de entrenamientos, sin depender de una pantalla.
+`ui/design.dart` keeps a small export facade for palette, brand, cards and `AppFrame`. The theme lives in `app/theme.dart`. `RecordChart` receives `ChartValue` without importing repositories. The tile reused by history and calendar lives in the workouts module, without depending on a screen.
 
-En Salud, la pantalla mantiene período, categorías, permisos y acciones. El formulario de importación, el dashboard y los tiles son componentes separados. `HealthRecordDisplay` prepara textos, unidades y detalles del registro importado fuera del árbol de widgets.
+In Health, the screen holds period, categories, permissions and actions. The import form, dashboard and tiles are separate components. `HealthRecordDisplay` prepares texts, units and details of the imported record outside the widget tree.
 
-## Verificación
+## Verification
 
-`bin/check.sh` ejecuta formato, análisis y pruebas locales. `bin/integration-test.sh emulator-5554 --gps` recorre Android/SQLite con bases temporales y GPS simulado; requiere enviar posiciones con `bin/gps-demo.sh`. `bin/build.sh` genera el APK release ARM64 en `dist/ritmo-phone-release.apk`; `bin/build-watch.sh` deja el release del reloj en `dist/ritmo-watch-release.apk`. [Resultados y límites de hardware](verification.md).
+`bin/check.sh` runs formatting, analysis and local tests. `bin/integration-test.sh emulator-5554 --gps` walks through Android/SQLite with temporary databases and simulated GPS; it requires sending positions with `bin/gps-demo.sh`. `bin/build.sh` produces the ARM64 release APK at `dist/ritmo-phone-release.apk`; `bin/build-watch.sh` places the watch release at `dist/ritmo-watch-release.apk`. [Results and hardware limits](verification.md).
 
-`ui/form_page.dart` ofrece formularios amplios con acciones fijas y cuerpo desplazable. `TrainingGuideRepository` persiste elección/serie/descanso en metadatos locales. `QuickSetRecorder` muestra una sola acción principal y confirma solo series realizadas. `SleepNightSummary` calcula fases/intervalos; `WearControlRepository` administra generaciones y transferencias de control. `WearDailyRepository` aplica comidas, agua y medidas de Room con recibos idempotentes. [Detalles del esquema y flujos actuales](routines-and-daily-records.md).
+`ui/form_page.dart` provides full-height forms with fixed actions and a scrollable body. `TrainingGuideRepository` persists choice/set/rest in local metadata. `QuickSetRecorder` shows a single primary action and confirms only performed sets. `SleepNightSummary` computes stages/intervals; `WearControlRepository` manages control generations and handoffs. `WearDailyRepository` applies meals, water and measurements from Room with idempotent receipts. [Current schema and flow details](routines-and-daily-records.md).
 
-El módulo `features/reminders` separa el modelo de horarios, SQLite, la coordinación Riverpod y los formularios. `platform/reminders.dart` adapta el canal Kotlin; `ReminderBridge`, `ReminderScheduler` y `ReminderReceiver` separan permiso/intents, programación y recepción Android.
+The `features/reminders` module separates the schedule model, SQLite, Riverpod coordination and forms. `platform/reminders.dart` adapts the Kotlin channel; `ReminderBridge`, `ReminderScheduler` and `ReminderReceiver` separate permission/intents, scheduling and Android reception.
 
-`features/wear` separa contratos (`WearSnapshot`), transacciones (`WearRepository`), reintentos (`WearSync`) y presentación de conflictos. El puente Kotlin solo transporta. Room 2 agrega `training_records` sin borrar las muestras existentes. [Protocolo actual](watch-training.md).
+`features/wear` separates contracts (`WearSnapshot`), transactions (`WearRepository`), retries (`WearSync`) and conflict presentation. The Kotlin bridge only transports. Room 2 adds `training_records` without deleting existing samples. [Current protocol](watch-training.md).

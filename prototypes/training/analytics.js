@@ -97,13 +97,13 @@ function statsGraphs(m, category = ui.statsCategory, days = statsDays()) {
     (m.daily[c] ?? []).filter((r) => localDay(r.at) === day);
   const activities = (day) =>
     m.history.filter((s) => localDay(s.finishedAtMs) === day);
-  const serie = (name, color, values) => ({
+  const makeSeries = (name, color, values) => ({
     name,
     color,
     points: dailyPoints(days, values),
   });
   const chart = (title, name, color, unit, fn, kind) =>
-    pointChart(title, [serie(name, color, fn)], unit, kind);
+    pointChart(title, [makeSeries(name, color, fn)], unit, kind);
   if (category === "activity")
     return (
       chart(
@@ -168,11 +168,11 @@ function statsGraphs(m, category = ui.statsCategory, days = statsDays()) {
       pointChart(
         "Duración de sueño",
         [
-          serie("Dormido confirmado", graphColors.sleep, (day) => {
+          makeSeries("Dormido confirmado", graphColors.sleep, (day) => {
             const summary = sleepSummary(records("sleep", day));
             return summary.hasStages ? summary.asleepMs / 3600000 : null;
           }),
-          serie(
+          makeSeries(
             "Solo horario · sin fases",
             sleepPhases.unknown.color,
             (day) => {
@@ -188,7 +188,7 @@ function statsGraphs(m, category = ui.statsCategory, days = statsDays()) {
       pointChart(
         "Tiempo por fase",
         ["awake", "rem", "light", "deep"].map((type) =>
-          serie(sleepPhases[type].label, sleepPhases[type].color, (day) => {
+          makeSeries(sleepPhases[type].label, sleepPhases[type].color, (day) => {
             const summary = sleepSummary(records("sleep", day));
             const ms = sleepPhaseDuration(summary, type);
             return ms == null ? null : ms / 60000;
@@ -232,7 +232,7 @@ function statsGraphs(m, category = ui.statsCategory, days = statsDays()) {
           ["carbs", "Carbos", graphColors.food],
           ["fat", "Grasa", graphColors.waist],
         ].map(([key, name, color]) =>
-          serie(name, color, (day) => {
+          makeSeries(name, color, (day) => {
             const rows = records("meals", day);
             return rows.length ? rows.reduce((n, r) => n + r[key], 0) : null;
           }),

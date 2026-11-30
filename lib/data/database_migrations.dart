@@ -79,7 +79,7 @@ extension _DatabaseMigrations on AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 1 || from >= 9 || to != 9) {
-        throw StateError('Migración no soportada: $from → $to');
+        throw StateError('Unsupported migration: $from → $to');
       }
       await transaction(() async {
         if (from >= 5) {
