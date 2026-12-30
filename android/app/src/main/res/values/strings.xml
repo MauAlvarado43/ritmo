@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_reason">Ritmo lee tu sueño, tus pasos y tu peso para mostrarlos junto a tus entrenamientos.\n\nTodo se queda en este celular: la app no usa internet y no escribe nada en Health Connect.\n\nPuedes quitar el permiso cuando quieras desde los ajustes de Health Connect.</string>
+</resources>

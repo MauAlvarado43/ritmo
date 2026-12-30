@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How the phone finds out that this watch has the app. -->
+    <string-array name="android_wear_capabilities">
+        <item>magnesia_watch</item>
+    </string-array>
+</resources>

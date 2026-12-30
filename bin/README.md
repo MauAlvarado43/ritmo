@@ -4,24 +4,26 @@ Bash executables for Linux. They work from any directory: they locate the projec
 
 | Command | Action |
 | --- | --- |
-| `bin/setup.sh` | dependencies + Drift generation |
-| `bin/generate.sh` | regenerate Drift after changing the schema |
-| `bin/check.sh` | check formatting without modifying files, analyze and run local tests |
+| `bin/setup.sh` | dependencies |
+| `bin/from-magnesia.sh [FOLDER]` | bring the shared screens and logic from Magnesia's repos |
+| `bin/check.sh` | analyze and run local tests, the import of old data and the backup included |
 | `bin/check-android.sh` | Kotlin tests for reminders and watch sessions |
+| `bin/test-watch.sh` | only the watch's |
 | `bin/build.sh` / `bin/build.sh release` | ARM64 release APK for the Galaxy S24 Ultra → `dist/ritmo-phone-release.apk` |
 | `bin/build.sh debug` | universal debug APK for emulator/phone → `dist/ritmo-phone-debug.apk` |
 | `bin/build-watch.sh` / `bin/build-watch.sh release` | Wear OS companion release APK → `dist/ritmo-watch-release.apk` |
 | `bin/build-watch.sh debug` | companion debug APK → `dist/ritmo-watch-debug.apk` |
+| `bin/release.sh [--minor\|--major]` | bump the version, commit it and push it to `main`; GitHub publishes the release |
+| `bin/ci-key.sh` | give GitHub Actions the signing key (once) |
+| `bin/check-signature.sh APK...` | check that an APK updates the installed app |
 | `bin/icons.sh` | regenerate launcher icons from the original SVG (Python + cairosvg) |
 | `bin/run.sh [ID]` | build, install and run with hot reload |
-| `bin/integration-test.sh [ID]` | profile, data flows, reuse/deletion, routine detail/play and reordering, groups and forms with the real Android keyboard |
+| `bin/integration-test.sh [ID]` | goes through the app on an emulator: routine, session, past workout, diet and settings |
 | `bin/doctor.sh` | diagnostics, available devices and AVDs |
 | `bin/emulator-setup.sh` | install emulator/image and create the AVD, keeping an existing one |
 | `bin/emulator.sh` | start the AVD in a window and wait for boot |
 | `bin/emulator.sh --headless` | start without a window for automated tests |
 | `bin/emulator-stop.sh [ID]` | close the emulator without erasing data |
-| `bin/gps-demo.sh [EMULATOR_ID]` | simulated GPS route to check measurement; emulators only |
-| `bin/prototype.sh [PORT]` | interactive HTML preview of the phone and watch at `http://127.0.0.1:4173/` |
 
 All of them accept `--help`. A failure stops the script and returns a non-zero exit code. SQLite and AVD data are never cleaned automatically.
 
@@ -62,7 +64,7 @@ bin/build.sh release
 bin/emulator-stop.sh
 ```
 
-The integration script sets `--no-uninstall`: Flutter doesn't uninstall the app or its SQLite when it finishes. The tests use separate temporary databases and substitute the reminder scheduler to keep your personal configuration; afterwards run `bin/run.sh` to go back to the normal entrypoint.
+The integration script only accepts emulators, since it writes example data in the app's database.
 
 Without an ID, run/integration-test select the only connected Android device. If there are several, they ask for an explicit ID instead of arbitrarily choosing between phone and emulator.
 
@@ -97,4 +99,3 @@ The emulator can check UI, Kotlin, SQLite, restarts and the app's offline flow. 
 
 References: [Android Emulator from the command line](https://developer.android.com/studio/run/emulator-commandline) and [emulator acceleration](https://developer.android.com/studio/run/emulator-acceleration).
 
-For the GPS integration, grant Ritmo precise location and use `bin/integration-test.sh emulator-5554 --gps`. In another terminal start `bin/gps-demo.sh emulator-5554`; the simulated movement lasts 90 s. The test uses a temporary database and doesn't add runs to your normal database. The command without `--gps` tests strength, meals, manual running and charts without depending on the sensor.

@@ -50,8 +50,8 @@ app.*.map.json
 .local/
 
 # Core dumps from crashed processes
-core
-core.[0-9]*
+/core
+/core.[0-9]*
 
 # Compiled binaries outside /dist
 *.apk

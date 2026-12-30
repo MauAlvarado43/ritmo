@@ -1,0 +1,95 @@
+# Publishes a GitHub release with the signed APKs of the phone and the watch whenever main has a version without a
+# release. Bump the version with bin/release.sh; pushes that keep the same version do nothing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check version
+        id: version
+        run: |
+          name=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if gh release view "v$name" >/dev/null 2>&1; then
+            echo "v$name is already released; nothing to do."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v5
+        if: steps.version.outputs.new == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        if: steps.version.outputs.new == 'true'
+        with:
+          channel: stable
+          flutter-version: 3.47.5
+          cache: true
+
+      - name: Restore signing key
+        if: steps.version.outputs.new == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The signing key is missing from the repo's secrets. Run bin/ci-key.sh once."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/ritmo.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=ritmo.jks\n' \
+            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" > android/key.properties
+
+      - name: Test
+        if: steps.version.outputs.new == 'true'
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+
+      - name: Build APKs
+        if: steps.version.outputs.new == 'true'
+        run: |
+          # The first one leaves android/gradlew and local.properties ready for the second.
+          flutter build apk --release --target-platform android-arm64
+          android/gradlew -p android :app:testDebugUnitTest :wear:testDebugUnitTest :wear:assembleRelease
+          mkdir -p dist
+          name=${{ steps.version.outputs.name }}
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/ritmo-phone-$name.apk"
+          cp build/wear/outputs/apk/release/wear-release.apk "dist/ritmo-watch-$name.apk"
+
+      - name: Check the signature
+        if: steps.version.outputs.new == 'true'
+        run: bin/check-signature.sh dist/*.apk
+
+      - name: Publish release
+        if: steps.version.outputs.new == 'true'
+        run: |
+          name=${{ steps.version.outputs.name }}
+          gh release create "v$name" "dist/ritmo-phone-$name.apk" "dist/ritmo-watch-$name.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Ritmo $name" \
+            --generate-notes

@@ -2,16 +2,10 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh"
 if [[ "${1:-}" == --help ]]; then
-  printf '%s\n' 'Usage: bin/test-watch.sh WEAR_EMULATOR_ID' 'Checks Room and its migration. Seeds a sample routine only on a Wear emulator.'
+  printf '%s\n' 'Usage: bin/test-watch.sh — the rules of the watch session and its messages to the phone.'
   exit 0
 fi
-[[ $# -eq 1 && "$1" == emulator-* ]] || fitness_fail 'Specify an explicit Wear emulator; this never runs against personal devices.'
-fitness_sdk
+[[ $# -eq 0 ]] || fitness_fail 'Usage: bin/test-watch.sh'
 fitness_java
-fitness_device "$1"
-[[ "$("$FITNESS_ADB" -s "$FITNESS_DEVICE" shell getprop ro.build.characteristics)" == *watch* ]] || fitness_fail 'The device must be a Wear OS emulator.'
 fitness_lock
-"$FITNESS_ROOT/android/gradlew" -p "$FITNESS_ROOT/android" :wear:assembleDebug :wear:assembleDebugAndroidTest
-"$FITNESS_ADB" -s "$FITNESS_DEVICE" install -r "$FITNESS_ROOT/build/wear/outputs/apk/debug/wear-debug.apk"
-"$FITNESS_ADB" -s "$FITNESS_DEVICE" install -r "$FITNESS_ROOT/build/wear/outputs/apk/androidTest/debug/wear-debug-androidTest.apk"
-"$FITNESS_ADB" -s "$FITNESS_DEVICE" shell am instrument -w dev.localfirst.fitness_local_first.test/androidx.test.runner.AndroidJUnitRunner
+"$FITNESS_ROOT/android/gradlew" -p "$FITNESS_ROOT/android" :wear:testDebugUnitTest

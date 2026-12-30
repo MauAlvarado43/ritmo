@@ -32,13 +32,12 @@ From the project root:
 
 ```sh
 flutter pub get
-dart run build_runner build
 flutter analyze
 flutter test
 flutter run -d <PHONE_ID>
 ```
 
-There's no need to regenerate Drift unless the schema changes: `app_database.g.dart` is committed. Debug mode has the Internet permission Flutter uses for debugging; the app makes no network requests.
+Debug mode has the Internet permission Flutter uses for debugging; the release has none.
 
 ## Install the personal APK
 
@@ -56,7 +55,7 @@ bin/build.sh debug
 adb -s <PHONE_ID> install -r dist/ritmo-phone-debug.apk
 ```
 
-Application ID: `dev.localfirst.fitness_local_first`. The template also signs the release build with the local development key; that's fine for this personal delivery, not for publishing on the Play Store. Keep the same key to update with `install -r` while preserving SQLite. A different signature causes an install error: don't uninstall to fix it if you need to keep data. The release manifest doesn't request Internet access. SQLite is stored in `noBackupFilesDir` through a Kotlin channel, and the Android rules exclude automatic backup/transfer.
+Application ID: `dev.localfirst.fitness_local_first`. The template also signs the release build with the local development key; that's fine for this personal delivery, not for publishing on the Play Store. Keep the same key to update with `install -r` while preserving SQLite. A different signature causes an install error: don't uninstall to fix it if you need to keep data. The release manifest doesn't request Internet access. The database is `app.db`, and the Android rules exclude automatic backup/transfer: make your own from «Tu perfil (tu foto, en Hoy) → Respaldar». The one from 0.8 and earlier stays in `noBackupFilesDir/fitness.sqlite`, untouched.
 
 ## Acceptance walkthrough on the phone
 
