@@ -9,7 +9,8 @@ tool="$(find "$sdk/build-tools" -name apksigner | sort -V | tail -1)"
 [[ -n "$tool" ]] || { echo "apksigner not found in $sdk/build-tools" >&2; exit 1; }
 [[ $# -gt 0 ]] || { echo 'Usage: bin/check-signature.sh APK...' >&2; exit 1; }
 for apk in "$@"; do
-  found="$("$tool" verify --print-certs "$apk" 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+  # Up to build-tools 36 the line starts with «Signer #1 certificate»; since 37, with «V2 Signer: certificate».
+  found="$("$tool" verify --print-certs "$apk" 2>/dev/null | sed -nE 's/^(Signer #|V[0-9.]+ Signer).*certificate SHA-256 digest: //p' | sort -u)"
   if [[ "$found" != "$expected" ]]; then
     echo "$apk is not signed with Ritmo's key (found: ${found:-none})" >&2
     exit 1
